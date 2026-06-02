@@ -1,4 +1,18 @@
-const PISTON_API = "https://emkc.org/api/v2/piston/execute";
+// Code execution runner.
+//
+// Programs are compiled/run on Glot.io (https://glot.io), reached through our
+// own Cloudflare Worker proxy so the Glot API token stays server-side and is
+// never shipped to the browser. The Worker lives in `workers/code-runner/`.
+//
+// History: we previously used the public Piston API (emkc.org), which became
+// whitelist-only on 2026-02-15 and started returning HTTP 401 for everyone.
+
+// Deployed Worker URL (workers/code-runner). Override per-build with
+// NEXT_PUBLIC_CODE_RUNNER_URL.
+const DEFAULT_RUNNER_URL = "https://learn-code-runner.machakikumon.workers.dev";
+
+const RUNNER_URL =
+  process.env.NEXT_PUBLIC_CODE_RUNNER_URL?.trim() || DEFAULT_RUNNER_URL;
 
 export interface ExecutionResult {
   stdout: string;
@@ -7,68 +21,82 @@ export interface ExecutionResult {
   compilationError?: string;
 }
 
-const LANGUAGE_MAP: Record<string, { language: string; filename: string }> = {
-  php: { language: "php", filename: "main.php" },
-  c: { language: "c", filename: "main.c" },
-  cpp: { language: "c++", filename: "main.cpp" },
-  csharp: { language: "csharp", filename: "Main.cs" },
-  java: { language: "java", filename: "Main.java" },
-  go: { language: "go", filename: "main.go" },
-  ruby: { language: "ruby", filename: "main.rb" },
-  kotlin: { language: "kotlin", filename: "main.kt" },
-  swift: { language: "swift", filename: "main.swift" },
-  dart: { language: "dart", filename: "main.dart" },
-  sql: { language: "sqlite3", filename: "main.sql" },
-};
+// Languages we support via the Glot Worker. The Worker maps these to Glot
+// language ids + filenames; the keys here are the identifiers each app passes
+// to executeCode().
+//
+// NOTE: "sql" is intentionally NOT here. Glot has no SQL runtime, so the sql app
+// runs SQLite in-browser via sql.js (see apps/sql/src/lib/sql-runner.ts).
+const SUPPORTED_LANGUAGES = new Set([
+  "c",
+  "cpp",
+  "csharp",
+  "java",
+  "go",
+  "ruby",
+  "php",
+  "swift",
+  "kotlin",
+  "dart",
+]);
+
+interface RunnerResponse {
+  stdout?: string;
+  stderr?: string;
+  error?: string;
+  message?: string;
+}
 
 export async function executeCode(
   lang: string,
   code: string,
 ): Promise<ExecutionResult> {
-  const config = LANGUAGE_MAP[lang];
-  if (!config) {
+  if (!SUPPORTED_LANGUAGES.has(lang)) {
     throw new Error(`未対応の言語: ${lang}`);
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), 30000);
 
   try {
-    const response = await fetch(PISTON_API, {
+    const response = await fetch(RUNNER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        language: config.language,
-        version: "*",
-        files: [{ name: config.filename, content: code }],
-      }),
+      body: JSON.stringify({ language: lang, code }),
       signal: controller.signal,
     });
 
     if (!response.ok) {
-      throw new Error(`APIエラー: ${response.status}`);
+      // Surface the proxy/Glot message when available, otherwise the status.
+      let detail = "";
+      try {
+        const body = (await response.json()) as RunnerResponse;
+        detail = body.message || body.error || "";
+      } catch {
+        /* non-JSON body */
+      }
+      throw new Error(
+        detail ? `実行エラー: ${detail}` : `APIエラー: ${response.status}`,
+      );
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as RunnerResponse;
 
-    if (data.compile && data.compile.code !== 0) {
-      return {
-        stdout: "",
-        stderr: data.compile.stderr || data.compile.output || "",
-        exitCode: data.compile.code,
-        compilationError:
-          data.compile.stderr || data.compile.output || "コンパイルエラー",
-      };
-    }
+    const stdout = data.stdout ?? "";
+    // Glot returns compile and runtime errors together in `stderr`; `error` is
+    // for runner-level failures (timeouts, etc). Both go to stderr for display.
+    const stderr = [data.stderr, data.error]
+      .filter((s): s is string => Boolean(s && s.trim()))
+      .join("\n");
 
     return {
-      stdout: data.run?.stdout || "",
-      stderr: data.run?.stderr || "",
-      exitCode: data.run?.code ?? 0,
+      stdout,
+      stderr,
+      exitCode: stderr ? 1 : 0,
     };
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new Error("実行がタイムアウトしました（15秒）");
+      throw new Error("実行がタイムアウトしました（30秒）");
     }
     throw err;
   } finally {

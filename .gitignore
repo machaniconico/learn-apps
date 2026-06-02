@@ -4,3 +4,6 @@ out
 *.tsbuildinfo
 .turbo
 .env
+.omc
+.wrangler
+.DS_Store

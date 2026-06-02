@@ -5,9 +5,10 @@ import CodeMirror from "@uiw/react-codemirror";
 import { sql } from "@codemirror/lang-sql";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { placeholder as cmPlaceholder } from "@codemirror/view";
-import { ProblemsPanel, executeCode, createEditorLinter } from "@learn-apps/shared";
+import { ProblemsPanel, createEditorLinter } from "@learn-apps/shared";
 import type { LintMessage } from "@learn-apps/shared";
 import { lintSql } from "../lib/linter";
+import { runSql } from "../lib/sql-runner";
 
 interface SqlEditorProps {
   defaultCode: string;
@@ -40,7 +41,7 @@ export function SqlEditor({ defaultCode, setupSql }: SqlEditorProps) {
 
     try {
       const fullCode = setupSql ? `${setupSql}\n${code}` : code;
-      const result = await executeCode("sql", fullCode);
+      const result = await runSql(fullCode);
       const parts: string[] = [];
       if (result.compilationError) {
         parts.push(result.compilationError);

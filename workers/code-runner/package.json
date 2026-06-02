@@ -1,0 +1,14 @@
+{
+  "name": "learn-code-runner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker proxy that runs learn-apps code on Glot.io",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "set-token": "wrangler secret put GLOT_TOKEN"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
