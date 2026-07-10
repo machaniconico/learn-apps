@@ -13,7 +13,7 @@ import { EditorView, keymap } from "@codemirror/view";
 import { indentWithTab, indentMore } from "@codemirror/commands";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { basicSetup } from "codemirror";
-import type { Extension } from "@codemirror/state";
+import { Prec, type Extension } from "@codemirror/state";
 import { ProblemsPanel } from "./problems-panel";
 import { createEditorLinter } from "../lib/editor-linter";
 import type { LintMessage } from "../lib/lint";
@@ -45,7 +45,9 @@ const ACCENTS: Record<string, { text: string; button: string }> = {
 const DEFAULT_ACCENT = ACCENTS.indigo;
 
 // Symbols surfaced on the mobile touch bar; Tab is handled separately as indent.
-const SYMBOL_KEYS = ["(", ")", "{", "}", "[", "]", ";", "=", "<", ">", '"', "'"];
+// `:` and `,` are included because they are needed on nearly every line across
+// the languages that embed this editor (Python blocks, argument lists, etc.).
+const SYMBOL_KEYS = ["(", ")", "{", "}", "[", "]", ";", ":", ",", "=", "<", ">", '"', "'"];
 
 const MONO_STACK =
   "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
@@ -79,6 +81,14 @@ export interface CodeEditorProps {
   defaultCode: string;
   height?: string;
   expectedOutput?: string;
+  /**
+   * Compares run stdout against expectedOutput. Omit for the default trim-based
+   * string equality; pass a tolerant comparator (e.g. numeric-aware for SQL)
+   * so equivalent-but-differently-formatted output is not flagged as a mismatch.
+   */
+  outputEquals?: (stdout: string, expected: string) => boolean;
+  /** Overrides the mobile symbol bar keys. Defaults to a general-purpose set. */
+  symbols?: string[];
   /** localStorage key for autosave. Omit to keep the editor non-persistent. */
   storageKey?: string;
   /** Short language label shown in the toolbar (e.g. "Ruby"). */
@@ -116,6 +126,8 @@ export function CodeEditor({
   defaultCode,
   height = "300px",
   expectedOutput,
+  outputEquals,
+  symbols,
   storageKey,
   label,
   accent,
@@ -155,18 +167,21 @@ export function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
 
-  // Debounced autosave.
+  // Debounced autosave. Defaults are represented by an absent key: opening a
+  // lesson never writes storage, and reset stays durable instead of being
+  // re-saved 500ms later.
   useEffect(() => {
     if (!storageKey) return;
     const id = setTimeout(() => {
       try {
-        localStorage.setItem(storageKey, code);
+        if (code === defaultCode) localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, code);
       } catch {
         /* quota / unavailable */
       }
     }, 500);
     return () => clearTimeout(id);
-  }, [code, storageKey]);
+  }, [code, defaultCode, storageKey]);
 
   // Detect coarse pointers (touch) for the symbol bar + larger font.
   useEffect(() => {
@@ -192,7 +207,10 @@ export function CodeEditor({
       setRuntimeErrors(errs.slice(-5));
 
       if (expectedOutput !== undefined) {
-        const ok = (res.stdout ?? "").trim() === expectedOutput.trim();
+        const stdout = res.stdout ?? "";
+        const ok = outputEquals
+          ? outputEquals(stdout, expectedOutput)
+          : stdout.trim() === expectedOutput.trim();
         setMatchState(ok ? "correct" : "incorrect");
       }
     } catch (err) {
@@ -202,26 +220,30 @@ export function CodeEditor({
     } finally {
       setRunning(false);
     }
-  }, [code, runner, expectedOutput, running, loading]);
+  }, [code, runner, expectedOutput, outputEquals, running, loading]);
 
   // Keep a live reference so the static Mod-Enter keybinding always runs the
   // latest closure without reconfiguring the editor on every keystroke.
   const runRef = useRef(runCode);
   runRef.current = runCode;
 
+  // Prec.high so our Mod-Enter (run) wins over basicSetup's defaultKeymap, which
+  // otherwise binds Mod-Enter to insertBlankLine and shadows the run shortcut.
   const keymapExt = useMemo(
     () =>
-      keymap.of([
-        {
-          key: "Mod-Enter",
-          preventDefault: true,
-          run: () => {
-            void runRef.current();
-            return true;
+      Prec.high(
+        keymap.of([
+          {
+            key: "Mod-Enter",
+            preventDefault: true,
+            run: () => {
+              void runRef.current();
+              return true;
+            },
           },
-        },
-        indentWithTab,
-      ]),
+          indentWithTab,
+        ]),
+      ),
     [],
   );
 
@@ -275,8 +297,16 @@ export function CodeEditor({
     }
   }, [code]);
 
+  const clearRunState = useCallback(() => {
+    setResult(null);
+    setRuntimeErrors([]);
+    setMatchState("none");
+    setShowExpected(false);
+  }, []);
+
   const resetCode = useCallback(() => {
     setCode(defaultCode);
+    clearRunState();
     if (storageKey) {
       try {
         localStorage.removeItem(storageKey);
@@ -284,15 +314,33 @@ export function CodeEditor({
         /* ignore */
       }
     }
-  }, [defaultCode, storageKey]);
+  }, [defaultCode, storageKey, clearRunState]);
+
+  const clearCode = useCallback(() => {
+    setCode("");
+    clearRunState();
+  }, [clearRunState]);
 
   const runDisabled = running || loading?.active === true;
   const loadingMessage = loading?.active
     ? loading.message ?? "準備中..."
     : "実行中...";
 
-  const toolbarBtn =
-    "text-xs text-gray-400 hover:text-gray-200 px-2 py-1 rounded hover:bg-gray-700 transition-colors";
+  // Light-mode styling can't lean on the app's `html.light` remaps for these
+  // shades (bg-gray-700, bg-gray-800/50, text-green-300, text-amber-200 are not
+  // remapped), so the light branch uses un-remapped literal utilities picked to
+  // stay legible; the dark branch keeps the original appearance unchanged.
+  const isLight = theme === "light";
+
+  const toolbarBtn = isLight
+    ? "text-xs text-gray-700 hover:text-gray-900 px-2 py-1 rounded hover:bg-gray-200 transition-colors"
+    : "text-xs text-gray-400 hover:text-gray-200 px-2 py-1 rounded hover:bg-gray-700 transition-colors";
+
+  const symbolBtn = isLight
+    ? "rounded border border-gray-300 bg-white px-2.5 py-1.5 font-mono text-xs text-gray-800 active:bg-gray-100"
+    : "rounded bg-gray-700 px-2.5 py-1.5 font-mono text-xs text-gray-200 active:bg-gray-600";
+
+  const symbolKeys = symbols ?? SYMBOL_KEYS;
 
   return (
     <div className="rounded-xl border border-gray-700 overflow-hidden bg-gray-900">
@@ -303,6 +351,9 @@ export function CodeEditor({
             {label}
           </span>
           <span className="text-gray-500 text-xs">エディタ</span>
+          <span className="hidden md:inline text-xs text-gray-500">
+            Tab: インデント / ⌘(Ctrl)+Enter: 実行
+          </span>
         </div>
         <div className="flex items-center gap-2">
           {extraToolbar}
@@ -321,25 +372,18 @@ export function CodeEditor({
           <button onClick={resetCode} className={toolbarBtn}>
             リセット
           </button>
-          <button onClick={() => setCode("")} className={toolbarBtn}>
+          <button onClick={clearCode} className={toolbarBtn}>
             全消去
           </button>
           {(result || running) && (
-            <button
-              onClick={() => {
-                setResult(null);
-                setRuntimeErrors([]);
-                setMatchState("none");
-                setShowExpected(false);
-              }}
-              className={toolbarBtn}
-            >
+            <button onClick={clearRunState} className={toolbarBtn}>
               クリア
             </button>
           )}
           <button
             onClick={runCode}
             disabled={runDisabled}
+            title="Ctrl+Enter / ⌘+Enter で実行"
             className={`flex items-center gap-1.5 ${accentClasses.button} disabled:cursor-not-allowed text-white text-sm font-medium px-3 py-1.5 rounded transition-colors`}
           >
             {runDisabled ? (
@@ -364,16 +408,23 @@ export function CodeEditor({
 
       {/* Hint panel */}
       {hint && showHint && (
-        <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200">
+        <div
+          className={`border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm ${
+            isLight ? "text-amber-700" : "text-amber-200"
+          }`}
+        >
           {hint}
         </div>
       )}
 
-      {/* Editor */}
+      {/* Editor. basicSetup is supplied once via the `codemirror` extension in
+          `extensions`; the prop default (true) would inject a second basic setup
+          (duplicate fold gutter, doubled plugins), so it is disabled here. */}
       <CodeMirror
         ref={cmRef}
         value={code}
         height={height}
+        basicSetup={false}
         extensions={extensions}
         theme={theme === "dark" ? oneDark : "light"}
         onChange={setCode}
@@ -383,18 +434,11 @@ export function CodeEditor({
       {/* Mobile symbol bar */}
       {isTouch && (
         <div className="flex flex-wrap items-center gap-1 border-t border-gray-700 bg-gray-800 px-2 py-1.5">
-          <button
-            onClick={insertIndent}
-            className="rounded bg-gray-700 px-2.5 py-1.5 font-mono text-xs text-gray-200 active:bg-gray-600"
-          >
+          <button onClick={insertIndent} className={symbolBtn}>
             Tab
           </button>
-          {SYMBOL_KEYS.map((s) => (
-            <button
-              key={s}
-              onClick={() => insertSymbol(s)}
-              className="rounded bg-gray-700 px-2.5 py-1.5 font-mono text-xs text-gray-200 active:bg-gray-600"
-            >
+          {symbolKeys.map((s) => (
+            <button key={s} onClick={() => insertSymbol(s)} className={symbolBtn}>
               {s}
             </button>
           ))}
@@ -405,17 +449,31 @@ export function CodeEditor({
 
       {/* Correct / expected-output feedback */}
       {expectedOutput !== undefined && matchState === "correct" && (
-        <div className="border-t border-green-500/30 bg-green-500/10 px-4 py-2.5 text-sm font-medium text-green-300">
+        <div
+          role="status"
+          aria-live="polite"
+          className={`border-t border-green-500/30 bg-green-500/10 px-4 py-2.5 text-sm font-medium ${
+            isLight ? "text-green-700" : "text-green-300"
+          }`}
+        >
           正解！期待どおりの出力です 🎉
         </div>
       )}
+      {/* Mismatch stays neutral: no "incorrect" verdict, no red — just an
+          optional reference to the expected output. Much of the expectedOutput
+          data was never validated against the runners, so a mismatch does not
+          reliably mean the learner is wrong. */}
       {expectedOutput !== undefined && matchState === "incorrect" && (
-        <div className="border-t border-gray-700 bg-gray-800/50">
+        <div
+          className={`border-t border-gray-700 ${
+            isLight ? "bg-gray-100" : "bg-gray-800/50"
+          }`}
+        >
           <button
             onClick={() => setShowExpected((v) => !v)}
             className="w-full px-4 py-2 text-left text-xs font-medium text-gray-400 hover:text-gray-200"
           >
-            {showExpected ? "▼" : "▶"} 期待される出力を見る
+            {showExpected ? "▼" : "▶"} 参考: 期待される出力を見る
           </button>
           {showExpected && (
             <pre className="px-4 pb-3 text-sm font-mono text-gray-300 whitespace-pre-wrap">
@@ -427,8 +485,12 @@ export function CodeEditor({
 
       {/* Output */}
       {(result || running) && (
-        <div className="border-t border-gray-700">
-          <div className="flex items-center gap-2 px-4 py-1.5 bg-gray-800/50 border-b border-gray-700">
+        <div role="status" aria-live="polite" className="border-t border-gray-700">
+          <div
+            className={`flex items-center gap-2 px-4 py-1.5 border-b border-gray-700 ${
+              isLight ? "bg-gray-100" : "bg-gray-800/50"
+            }`}
+          >
             <span className="text-xs font-medium text-gray-400">出力</span>
           </div>
           {renderOutput && result ? (

@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { python } from "@codemirror/lang-python";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, storageKeyFor } from "@learn-apps/shared";
 import type { ExecutionResult } from "@learn-apps/shared";
 import { lintPython } from "../lib/linter";
 
@@ -42,14 +42,6 @@ fruits = ["りんご", "バナナ", "みかん"]
 for fruit in fruits:
     print(f"フルーツ: {fruit}")
 `;
-
-function storageKeyFor(code: string): string {
-  let hash = 2166136261;
-  for (let i = 0; i < code.length; i += 1) {
-    hash = Math.imul(hash ^ code.charCodeAt(i), 16777619);
-  }
-  return `python-editor-${(hash >>> 0).toString(36)}`;
-}
 
 export function PythonPlayground({
   defaultCode = DEFAULT_CODE,
@@ -143,7 +135,10 @@ sys.stderr = sys.__stderr__
     [loadPyodideInstance],
   );
 
-  const storageKey = useMemo(() => storageKeyFor(defaultCode), [defaultCode]);
+  const storageKey = useMemo(
+    () => storageKeyFor("python-editor-", defaultCode),
+    [defaultCode],
+  );
   const loadingState = useMemo(
     () => ({ active: initializing, message: "Pythonを読み込み中..." }),
     [initializing],

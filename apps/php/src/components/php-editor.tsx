@@ -1,6 +1,6 @@
 "use client";
 import { php } from "@codemirror/lang-php";
-import { CodeEditor, executeCode } from "@learn-apps/shared";
+import { CodeEditor, executeCode, storageKeyFor } from "@learn-apps/shared";
 import { lintPhp } from "../lib/linter";
 
 interface PhpEditorProps {
@@ -12,12 +12,6 @@ interface PhpEditorProps {
 const LANG_EXTENSION = php();
 const runCode = (code: string) => executeCode("php", code);
 
-function hash(value: string) {
-  let result = 2166136261;
-  for (let index = 0; index < value.length; index += 1)
-    result = Math.imul(result ^ value.charCodeAt(index), 16777619);
-  return (result >>> 0).toString(36);
-}
 const DEFAULT_CODE = `<?php
 // PHPコードを確認してみましょう！
 $name = "PHP";
@@ -38,7 +32,7 @@ export function PhpEditor({
       defaultCode={defaultCode}
       height={height}
       expectedOutput={expectedOutput}
-      storageKey={`php-editor-${hash(defaultCode)}`}
+      storageKey={storageKeyFor("php-editor-", defaultCode)}
       label="PHP"
       accent="indigo"
       langExtension={LANG_EXTENSION}

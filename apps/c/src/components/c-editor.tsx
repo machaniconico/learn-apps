@@ -2,7 +2,7 @@
 
 import { StreamLanguage } from "@codemirror/language";
 import { clike } from "@codemirror/legacy-modes/mode/clike";
-import { CodeEditor, executeCode } from "@learn-apps/shared";
+import { CodeEditor, executeCode, storageKeyFor } from "@learn-apps/shared";
 import { lintC } from "../lib/linter";
 
 interface CEditorProps { defaultCode?: string; height?: string; expectedOutput?: string }
@@ -35,14 +35,9 @@ int main() {
 `;
 
 const runC = (code: string) => executeCode("c", code);
-function hash(value: string) {
-  let result = 2166136261;
-  for (let i = 0; i < value.length; i++) result = Math.imul(result ^ value.charCodeAt(i), 16777619);
-  return (result >>> 0).toString(36);
-}
 
 export function CEditor({ defaultCode = DEFAULT_CODE, height = "300px", expectedOutput }: CEditorProps) {
   return <CodeEditor defaultCode={defaultCode} height={height} expectedOutput={expectedOutput}
-    storageKey={`c-editor-${hash(defaultCode)}`} label="C" accent="teal"
+    storageKey={storageKeyFor("c-editor-", defaultCode)} label="C" accent="teal"
     langExtension={cLanguage} runner={runC} lintFn={lintC} />;
 }

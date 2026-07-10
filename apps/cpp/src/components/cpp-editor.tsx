@@ -1,6 +1,6 @@
 "use client";
 
-import { CodeEditor, executeCode } from "@learn-apps/shared";
+import { CodeEditor, executeCode, storageKeyFor } from "@learn-apps/shared";
 import { StreamLanguage } from "@codemirror/language";
 import { clike } from "@codemirror/legacy-modes/mode/clike";
 import { lintCpp } from "../lib/linter";
@@ -17,11 +17,6 @@ const cppLanguage = StreamLanguage.define(clike({
   hooks: { "#": (stream: { skipToEnd: () => void }) => { stream.skipToEnd(); return "meta"; } },
 }));
 
-function hash(value: string): string {
-  let result = 2166136261;
-  for (let i = 0; i < value.length; i += 1) result = Math.imul(result ^ value.charCodeAt(i), 16777619);
-  return (result >>> 0).toString(36);
-}
 const runCpp = (code: string) => executeCode("cpp", code);
 
 const DEFAULT_CODE = `// C++コードを確認してみましょう！
@@ -44,6 +39,6 @@ int main() {
 
 export function CppEditor({ defaultCode = DEFAULT_CODE, height = "300px", expectedOutput }: CppEditorProps) {
   return (
-    <CodeEditor defaultCode={defaultCode} height={height} expectedOutput={expectedOutput} storageKey={`cpp-editor-${hash(defaultCode)}`} label="C++" accent="blue" langExtension={cppLanguage} runner={runCpp} lintFn={lintCpp} />
+    <CodeEditor defaultCode={defaultCode} height={height} expectedOutput={expectedOutput} storageKey={storageKeyFor("cpp-editor-", defaultCode)} label="C++" accent="blue" langExtension={cppLanguage} runner={runCpp} lintFn={lintCpp} />
   );
 }

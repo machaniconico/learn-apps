@@ -1,6 +1,6 @@
 "use client";
 
-import { CodeEditor, executeCode } from "@learn-apps/shared";
+import { CodeEditor, executeCode, storageKeyFor } from "@learn-apps/shared";
 import { StreamLanguage } from "@codemirror/language";
 import { clike } from "@codemirror/legacy-modes/mode/clike";
 import { lintCsharp } from "../lib/linter";
@@ -17,11 +17,6 @@ const csharpLanguage = StreamLanguage.define(clike({
   hooks: { "@": (stream: { eatWhile: (re: RegExp) => void }) => { stream.eatWhile(/[\w$]/); return "meta"; } },
 }));
 
-function hash(value: string): string {
-  let result = 2166136261;
-  for (let i = 0; i < value.length; i += 1) result = Math.imul(result ^ value.charCodeAt(i), 16777619);
-  return (result >>> 0).toString(36);
-}
 const runCsharp = (code: string) => executeCode("csharp", code);
 
 const DEFAULT_CODE = `// C#コードを確認してみましょう！
@@ -45,6 +40,6 @@ class Program
 
 export function CSharpEditor({ defaultCode = DEFAULT_CODE, height = "300px", expectedOutput }: CSharpEditorProps) {
   return (
-    <CodeEditor defaultCode={defaultCode} height={height} expectedOutput={expectedOutput} storageKey={`csharp-editor-${hash(defaultCode)}`} label="C#" accent="purple" langExtension={csharpLanguage} runner={runCsharp} lintFn={lintCsharp} />
+    <CodeEditor defaultCode={defaultCode} height={height} expectedOutput={expectedOutput} storageKey={storageKeyFor("csharp-editor-", defaultCode)} label="C#" accent="purple" langExtension={csharpLanguage} runner={runCsharp} lintFn={lintCsharp} />
   );
 }

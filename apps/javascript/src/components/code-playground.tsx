@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
 import { indentMore, indentWithTab } from "@codemirror/commands";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -830,6 +830,10 @@ export function CodePlayground({
   mode = "all",
 }: CodePlaygroundProps) {
   const { theme } = useTheme();
+  const symbolBtnClass =
+    theme === "light"
+      ? "rounded border border-gray-300 bg-white px-2.5 py-1.5 font-mono text-xs text-gray-800 active:bg-gray-100"
+      : "rounded bg-gray-700 px-2.5 py-1.5 font-mono text-xs text-gray-200 active:bg-gray-600";
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const editorViewRef = useRef<EditorView | null>(null);
   const themeCompartmentRef = useRef(new Compartment());
@@ -1046,17 +1050,21 @@ export function CodePlayground({
       }
     });
 
-    const runKeymap = keymap.of([
-      {
-        key: "Mod-Enter",
-        run: () => {
-          setJsErrors([]);
-          setPreviewKey((k) => k + 1);
-          return true;
+    // Prec.high so Mod-Enter (run) wins over basicSetup's defaultKeymap, which
+    // otherwise binds Mod-Enter to insertBlankLine and shadows the run shortcut.
+    const runKeymap = Prec.high(
+      keymap.of([
+        {
+          key: "Mod-Enter",
+          run: () => {
+            setJsErrors([]);
+            setPreviewKey((k) => k + 1);
+            return true;
+          },
         },
-      },
-      indentWithTab,
-    ]);
+        indentWithTab,
+      ]),
+    );
 
     const placeholderForTab =
       activeTab === "html" ? defaultHtml : activeTab === "css" ? defaultCss : defaultJs;
@@ -1204,11 +1212,17 @@ export function CodePlayground({
 
           {/* Mobile symbol bar */}
           {isTouch && (
-            <div className="flex flex-wrap items-center gap-1 border-t border-gray-700 bg-gray-800 px-2 py-1.5">
+            <div
+              className={`flex flex-wrap items-center gap-1 border-t px-2 py-1.5 ${
+                theme === "light"
+                  ? "border-gray-200 bg-gray-50"
+                  : "border-gray-700 bg-gray-800"
+              }`}
+            >
               <button
                 type="button"
                 onClick={insertIndent}
-                className="rounded bg-gray-700 px-2.5 py-1.5 font-mono text-xs text-gray-200 active:bg-gray-600"
+                className={symbolBtnClass}
               >
                 Tab
               </button>
@@ -1217,7 +1231,7 @@ export function CodePlayground({
                   key={symbol}
                   type="button"
                   onClick={() => insertSymbol(symbol)}
-                  className="rounded bg-gray-700 px-2.5 py-1.5 font-mono text-xs text-gray-200 active:bg-gray-600"
+                  className={symbolBtnClass}
                 >
                   {symbol}
                 </button>

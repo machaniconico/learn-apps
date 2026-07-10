@@ -11,6 +11,7 @@ export { languages, getOtherLanguages } from "./lib/languages";
 export { checkBrackets, checkTypos, checkBlockPairs, checkUnclosedStrings, checkConditionAssignment, checkMissingPattern, checkMissingSemicolons } from "./lib/lint";
 export { executeCode } from "./lib/code-runner";
 export { createEditorLinter } from "./lib/editor-linter";
+export { storageKeyFor } from "./lib/editor-storage";
 export type { ExecutionResult } from "./lib/code-runner";
 export type { LanguageConfig } from "./lib/languages";
 export type { LessonProgress, CategoryProgress, UserProgress } from "./lib/progress";

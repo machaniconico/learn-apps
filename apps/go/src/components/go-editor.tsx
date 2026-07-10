@@ -1,7 +1,7 @@
 "use client";
 
 import { go } from "@codemirror/lang-go";
-import { CodeEditor, executeCode } from "@learn-apps/shared";
+import { CodeEditor, executeCode, storageKeyFor } from "@learn-apps/shared";
 import { lintGo } from "../lib/linter";
 
 interface GoEditorProps {
@@ -28,17 +28,12 @@ func main() {
 
 const goLanguage = go();
 const runGo = (code: string) => executeCode("go", code);
-function hash(value: string) {
-  let result = 2166136261;
-  for (let i = 0; i < value.length; i++) result = Math.imul(result ^ value.charCodeAt(i), 16777619);
-  return (result >>> 0).toString(36);
-}
 
 export function GoEditor({ defaultCode = DEFAULT_CODE, height = "300px", expectedOutput }: GoEditorProps) {
   return (
     <CodeEditor
       defaultCode={defaultCode} height={height} expectedOutput={expectedOutput}
-      storageKey={`go-editor-${hash(defaultCode)}`} label="Go" accent="cyan"
+      storageKey={storageKeyFor("go-editor-", defaultCode)} label="Go" accent="cyan"
       langExtension={goLanguage} runner={runGo} lintFn={lintGo}
     />
   );

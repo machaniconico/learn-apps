@@ -1,7 +1,7 @@
 "use client";
 
 import { java } from "@codemirror/lang-java";
-import { CodeEditor, executeCode } from "@learn-apps/shared";
+import { CodeEditor, executeCode, storageKeyFor } from "@learn-apps/shared";
 import { lintJava } from "../lib/linter";
 
 interface JavaEditorProps {
@@ -26,17 +26,12 @@ public class Main {
 
 const javaLanguage = java();
 const runJava = (code: string) => executeCode("java", code);
-function hash(value: string) {
-  let result = 2166136261;
-  for (let i = 0; i < value.length; i++) result = Math.imul(result ^ value.charCodeAt(i), 16777619);
-  return (result >>> 0).toString(36);
-}
 
 export function JavaEditor({ defaultCode = DEFAULT_CODE, height = "300px", expectedOutput }: JavaEditorProps) {
   return (
     <CodeEditor
       defaultCode={defaultCode} height={height} expectedOutput={expectedOutput}
-      storageKey={`java-editor-${hash(defaultCode)}`} label="Java" accent="orange"
+      storageKey={storageKeyFor("java-editor-", defaultCode)} label="Java" accent="orange"
       langExtension={javaLanguage} runner={runJava} lintFn={lintJava}
     />
   );

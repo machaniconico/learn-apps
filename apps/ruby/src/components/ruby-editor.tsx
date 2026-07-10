@@ -1,5 +1,5 @@
 "use client";
-import { CodeEditor, executeCode, getLegacyLang } from "@learn-apps/shared";
+import { CodeEditor, executeCode, getLegacyLang, storageKeyFor } from "@learn-apps/shared";
 import { lintRuby } from "../lib/linter";
 interface RubyEditorProps {
   defaultCode?: string;
@@ -10,12 +10,6 @@ interface RubyEditorProps {
 const LANG_EXTENSION = getLegacyLang("ruby");
 const runCode = (code: string) => executeCode("ruby", code);
 
-function hash(value: string) {
-  let result = 2166136261;
-  for (let index = 0; index < value.length; index += 1)
-    result = Math.imul(result ^ value.charCodeAt(index), 16777619);
-  return (result >>> 0).toString(36);
-}
 const DEFAULT_CODE = `# Rubyコードを確認してみましょう！
 
 def greet(name)
@@ -39,7 +33,7 @@ export function RubyEditor({
       defaultCode={defaultCode}
       height={height}
       expectedOutput={expectedOutput}
-      storageKey={`ruby-editor-${hash(defaultCode)}`}
+      storageKey={storageKeyFor("ruby-editor-", defaultCode)}
       label="Ruby"
       accent="red"
       langExtension={LANG_EXTENSION}

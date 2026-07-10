@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { sql } from "@codemirror/lang-sql";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, storageKeyFor } from "@learn-apps/shared";
 import type { ExecutionResult } from "@learn-apps/shared";
 import { lintSql } from "../lib/linter";
 import { runSql } from "../lib/sql-runner";
@@ -15,16 +15,51 @@ interface SqlEditorProps {
 
 const sqlLanguage = sql();
 
-function storageKeyFor(defaultCode: string, setupSql?: string): string {
-  const source = `${setupSql ?? ""}\u0000${defaultCode}`;
-  let hash = 2166136261;
+// NUL separator between setupSql and defaultCode, kept identical to the previous
+// inline hash seed so existing autosaved code stays reachable under the same key.
+const SEED_SEP = String.fromCharCode(0);
 
-  for (let index = 0; index < source.length; index += 1) {
-    hash ^= source.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
+// Split one output row into trimmed cells. The runner emits "a | b | c"; the
+// separator row (dashes + "+") has no pipe, so fall back to runs of whitespace.
+function splitCells(line: string): string[] {
+  if (line.includes("|")) return line.split("|").map((cell) => cell.trim());
+  return line
+    .trim()
+    .split(/\s{2,}/)
+    .map((cell) => cell.trim());
+}
+
+// Tolerant SQL output comparison. sql.js returns SQLite REAL values as JS
+// numbers, so "8333.0" prints as "8333"; comparing cell-by-cell and treating
+// numeric cells numerically keeps such equivalent output from reading as a
+// mismatch. Rows/cells that differ in count, or expected data with no pipe
+// separators at all (legacy .mode-column output the runner never produces),
+// return false — which only yields the neutral reference panel, never a
+// false "incorrect" verdict.
+function sqlOutputEquals(stdout: string, expected: string): boolean {
+  if (!expected.includes("|")) return false;
+
+  const actualLines = stdout.trim().split("\n");
+  const expectedLines = expected.trim().split("\n");
+  if (actualLines.length !== expectedLines.length) return false;
+
+  for (let i = 0; i < expectedLines.length; i += 1) {
+    const actualCells = splitCells(actualLines[i]);
+    const expectedCells = splitCells(expectedLines[i]);
+    if (actualCells.length !== expectedCells.length) return false;
+
+    for (let j = 0; j < expectedCells.length; j += 1) {
+      const a = actualCells[j];
+      const e = expectedCells[j];
+      const an = Number(a);
+      const en = Number(e);
+      const bothNumeric =
+        a !== "" && e !== "" && !Number.isNaN(an) && !Number.isNaN(en);
+      if (bothNumeric ? an !== en : a !== e) return false;
+    }
   }
 
-  return `sql-editor:${(hash >>> 0).toString(36)}`;
+  return true;
 }
 
 function outputText(result: ExecutionResult): string {
@@ -54,7 +89,11 @@ export function SqlEditor({
     <CodeEditor
       defaultCode={defaultCode}
       expectedOutput={expectedOutput}
-      storageKey={storageKeyFor(defaultCode, setupSql)}
+      outputEquals={sqlOutputEquals}
+      storageKey={storageKeyFor(
+        "sql-editor:",
+        `${setupSql ?? ""}${SEED_SEP}${defaultCode}`,
+      )}
       height="auto"
       label="SQL"
       accent="blue"
