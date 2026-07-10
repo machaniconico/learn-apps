@@ -50,7 +50,11 @@ function formatResultSet(result: QueryResult): string {
   );
 
   const formatRow = (row: string[]) =>
-    row.map((cell, index) => cell.padEnd(widths[index])).join(" | ");
+    row
+      .map((cell, index) =>
+        index === row.length - 1 ? cell : cell.padEnd(widths[index]),
+      )
+      .join(" | ");
 
   return [
     formatRow(result.columns),

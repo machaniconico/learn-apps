@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
+import { indentMore, indentWithTab } from "@codemirror/commands";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
@@ -10,6 +11,7 @@ import { oneDark } from "@codemirror/theme-one-dark";
 import { keymap, placeholder as cmPlaceholder } from "@codemirror/view";
 import { linter, type Diagnostic } from "@codemirror/lint";
 import { ExportMenu } from "./export-menu";
+import { useTheme } from "./theme-provider";
 
 interface CodePlaygroundProps {
   defaultHtml?: string;
@@ -19,6 +21,9 @@ interface CodePlaygroundProps {
 }
 
 type TabKey = "html" | "css" | "js";
+
+const SYMBOL_KEYS = ["(", ")", "{", "}", "[", "]", ";", "=", "<", ">", '"', "'"];
+const AUTOSAVE_DELAY_MS = 500;
 
 interface LintMessage {
   line: number;
@@ -84,6 +89,66 @@ function getLanguageExtension(tab: TabKey) {
   if (tab === "html") return html({ autoCloseTags: true, matchClosingTags: true });
   if (tab === "css") return css();
   return javascript();
+}
+
+function hashStorageSeed(value: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function createEditorTheme(theme: "dark" | "light", isTouch: boolean) {
+  const isDark = theme === "dark";
+
+  return EditorView.theme(
+    {
+      "&": {
+        fontSize: isTouch ? "16px" : "14px",
+        minHeight: "300px",
+        backgroundColor: isDark ? "#0d1117" : "#ffffff",
+        color: isDark ? "#e6edf3" : "#1f2937",
+      },
+      ".cm-content": {
+        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+        lineHeight: "1.6",
+        padding: "8px 0",
+      },
+      ".cm-gutters": {
+        backgroundColor: isDark ? "#0d1117" : "#f8fafc",
+        color: isDark ? "#8b949e" : "#64748b",
+        borderRight: `1px solid ${isDark ? "#21262d" : "#e2e8f0"}`,
+      },
+      ".cm-activeLine, .cm-activeLineGutter": {
+        backgroundColor: isDark ? "#161b22" : "#f8fafc",
+      },
+      ".cm-lineNumbers .cm-gutterElement": {
+        padding: "0 8px 0 16px",
+      },
+      "&.cm-focused": {
+        outline: "none",
+      },
+      ".cm-scroller": {
+        overflow: "auto",
+      },
+      ".cm-diagnostic-error": {
+        borderLeft: "3px solid #f85149",
+        backgroundColor: "rgba(248, 81, 73, 0.1)",
+        padding: "2px 8px",
+      },
+      ".cm-diagnostic-warning": {
+        borderLeft: "3px solid #d29922",
+        backgroundColor: "rgba(210, 153, 34, 0.1)",
+        padding: "2px 8px",
+      },
+      ".cm-lint-marker-error": {
+        content: "'●'",
+      },
+    },
+    { dark: isDark },
+  );
 }
 
 // Valid HTML elements
@@ -764,9 +829,31 @@ export function CodePlayground({
   defaultJs = "",
   mode = "all",
 }: CodePlaygroundProps) {
+  const { theme } = useTheme();
+  const symbolBtnClass =
+    theme === "light"
+      ? "rounded border border-gray-300 bg-white px-2.5 py-1.5 font-mono text-xs text-gray-800 active:bg-gray-100"
+      : "rounded bg-gray-700 px-2.5 py-1.5 font-mono text-xs text-gray-200 active:bg-gray-600";
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const editorViewRef = useRef<EditorView | null>(null);
+  const themeCompartmentRef = useRef(new Compartment());
   const [playgroundId] = useState(() => `pg-${Math.random().toString(36).slice(2, 8)}`);
+
+  const storageKeyPrefix = useMemo(
+    () =>
+      `javascript-playground-${hashStorageSeed(
+        [mode, defaultHtml, defaultCss, defaultJs].join("\u0000"),
+      )}`,
+    [defaultCss, defaultHtml, defaultJs, mode],
+  );
+  const storageKeys = useMemo<Record<TabKey, string>>(
+    () => ({
+      html: `${storageKeyPrefix}-html`,
+      css: `${storageKeyPrefix}-css`,
+      js: `${storageKeyPrefix}-js`,
+    }),
+    [storageKeyPrefix],
+  );
 
   const [htmlCode, setHtmlCode] = useState(defaultHtml);
   const [cssCode, setCssCode] = useState(defaultCss);
@@ -779,12 +866,87 @@ export function CodePlayground({
   const [jsErrors, setJsErrors] = useState<string[]>([]);
   const [problems, setProblems] = useState<LintMessage[]>([]);
   const [showHint, setShowHint] = useState(true);
+  const [isTouch, setIsTouch] = useState(false);
+  const [storageReadyKey, setStorageReadyKey] = useState<string | null>(null);
 
   const codeRef = useRef({ html: defaultHtml, css: defaultCss, js: defaultJs });
 
   useEffect(() => {
     codeRef.current = { html: htmlCode, css: cssCode, js: jsCode };
   }, [htmlCode, cssCode, jsCode]);
+
+  // Restore all three tabs client-side so saved code cannot cause a hydration mismatch.
+  useEffect(() => {
+    setStorageReadyKey(null);
+
+    const restored = {
+      html: defaultHtml,
+      css: defaultCss,
+      js: defaultJs,
+    };
+
+    try {
+      const savedHtml = localStorage.getItem(storageKeys.html);
+      const savedCss = localStorage.getItem(storageKeys.css);
+      const savedJs = localStorage.getItem(storageKeys.js);
+      if (savedHtml !== null) restored.html = savedHtml;
+      if (savedCss !== null) restored.css = savedCss;
+      if (savedJs !== null) restored.js = savedJs;
+    } catch {
+      // localStorage can be unavailable in restricted browsing contexts.
+    }
+
+    codeRef.current = restored;
+    setHtmlCode(restored.html);
+    setCssCode(restored.css);
+    setJsCode(restored.js);
+    setStorageReadyKey(storageKeyPrefix);
+  }, [defaultCss, defaultHtml, defaultJs, storageKeyPrefix, storageKeys]);
+
+  // Persist each tab independently. Defaults are represented by an absent key,
+  // which keeps reset durable instead of immediately saving the defaults again.
+  useEffect(() => {
+    if (storageReadyKey !== storageKeyPrefix) return;
+
+    const timeoutId = window.setTimeout(() => {
+      try {
+        const entries: Array<[TabKey, string, string]> = [
+          ["html", htmlCode, defaultHtml],
+          ["css", cssCode, defaultCss],
+          ["js", jsCode, defaultJs],
+        ];
+
+        for (const [tab, code, defaultCode] of entries) {
+          if (code === defaultCode) localStorage.removeItem(storageKeys[tab]);
+          else localStorage.setItem(storageKeys[tab], code);
+        }
+      } catch {
+        // Ignore unavailable storage and quota errors; editing still works.
+      }
+    }, AUTOSAVE_DELAY_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    cssCode,
+    defaultCss,
+    defaultHtml,
+    defaultJs,
+    htmlCode,
+    jsCode,
+    storageKeyPrefix,
+    storageKeys,
+    storageReadyKey,
+  ]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+
+    const media = window.matchMedia("(pointer: coarse)");
+    const updateTouchState = () => setIsTouch(media.matches);
+    updateTouchState();
+    media.addEventListener("change", updateTouchState);
+    return () => media.removeEventListener("change", updateTouchState);
+  }, []);
 
   // Listen for JS runtime errors from iframe
   useEffect(() => {
@@ -818,12 +980,19 @@ export function CodePlayground({
   }, []);
 
   const resetCode = useCallback(() => {
+    try {
+      localStorage.removeItem(storageKeys.html);
+      localStorage.removeItem(storageKeys.css);
+      localStorage.removeItem(storageKeys.js);
+    } catch {
+      // Reset the editor even when storage is unavailable.
+    }
     setHtmlCode(defaultHtml);
     setCssCode(defaultCss);
     setJsCode(defaultJs);
     setJsErrors([]);
     setPreviewKey((k) => k + 1);
-  }, [defaultHtml, defaultCss, defaultJs]);
+  }, [defaultHtml, defaultCss, defaultJs, storageKeys]);
 
   const clearCode = useCallback(() => {
     if (activeTab === "html") setHtmlCode("");
@@ -842,10 +1011,30 @@ export function CodePlayground({
     }
   }, [activeTab]);
 
+  const insertSymbol = useCallback((text: string) => {
+    const view = editorViewRef.current;
+    if (!view) return;
+
+    const { from, to } = view.state.selection.main;
+    view.dispatch({
+      changes: { from, to, insert: text },
+      selection: { anchor: from + text.length },
+      scrollIntoView: true,
+    });
+    view.focus();
+  }, []);
+
+  const insertIndent = useCallback(() => {
+    const view = editorViewRef.current;
+    if (!view) return;
+    indentMore(view);
+    view.focus();
+  }, []);
+
   // Create/recreate editor when tab changes
   useEffect(() => {
     const container = editorContainerRef.current;
-    if (!container) return;
+    if (!container || storageReadyKey !== storageKeyPrefix) return;
 
     if (editorViewRef.current) {
       editorViewRef.current.destroy();
@@ -861,54 +1050,21 @@ export function CodePlayground({
       }
     });
 
-    const runKeymap = keymap.of([
-      {
-        key: "Mod-Enter",
-        run: () => {
-          setJsErrors([]);
-          setPreviewKey((k) => k + 1);
-          return true;
+    // Prec.high so Mod-Enter (run) wins over basicSetup's defaultKeymap, which
+    // otherwise binds Mod-Enter to insertBlankLine and shadows the run shortcut.
+    const runKeymap = Prec.high(
+      keymap.of([
+        {
+          key: "Mod-Enter",
+          run: () => {
+            setJsErrors([]);
+            setPreviewKey((k) => k + 1);
+            return true;
+          },
         },
-      },
-    ]);
-
-    const editorTheme = EditorView.theme({
-      "&": {
-        fontSize: "14px",
-        minHeight: "300px",
-      },
-      ".cm-content": {
-        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-        lineHeight: "1.6",
-        padding: "8px 0",
-      },
-      ".cm-gutters": {
-        backgroundColor: "#0d1117",
-        borderRight: "1px solid #21262d",
-      },
-      ".cm-lineNumbers .cm-gutterElement": {
-        padding: "0 8px 0 16px",
-      },
-      "&.cm-focused": {
-        outline: "none",
-      },
-      ".cm-scroller": {
-        overflow: "auto",
-      },
-      ".cm-diagnostic-error": {
-        borderLeft: "3px solid #f85149",
-        backgroundColor: "rgba(248, 81, 73, 0.1)",
-        padding: "2px 8px",
-      },
-      ".cm-diagnostic-warning": {
-        borderLeft: "3px solid #d29922",
-        backgroundColor: "rgba(210, 153, 34, 0.1)",
-        padding: "2px 8px",
-      },
-      ".cm-lint-marker-error": {
-        content: "'●'",
-      },
-    });
+        indentWithTab,
+      ]),
+    );
 
     const placeholderForTab =
       activeTab === "html" ? defaultHtml : activeTab === "css" ? defaultCss : defaultJs;
@@ -919,8 +1075,10 @@ export function CodePlayground({
         basicSetup,
         getLanguageExtension(activeTab),
         createLinter(activeTab, setProblems),
-        oneDark,
-        editorTheme,
+        themeCompartmentRef.current.of([
+          ...(theme === "dark" ? [oneDark] : []),
+          createEditorTheme(theme, isTouch),
+        ]),
         updateListener,
         runKeymap,
         EditorView.lineWrapping,
@@ -940,12 +1098,25 @@ export function CodePlayground({
       editorViewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, showHint]);
+  }, [activeTab, showHint, storageKeyPrefix, storageReadyKey]);
+
+  // Reconfigure visual-only settings without losing selection or undo history.
+  useEffect(() => {
+    const view = editorViewRef.current;
+    if (!view) return;
+
+    view.dispatch({
+      effects: themeCompartmentRef.current.reconfigure([
+        ...(theme === "dark" ? [oneDark] : []),
+        createEditorTheme(theme, isTouch),
+      ]),
+    });
+  }, [isTouch, theme]);
 
   // Sync editor content when reset
   useEffect(() => {
     const view = editorViewRef.current;
-    if (!view) return;
+    if (!view || storageReadyKey !== storageKeyPrefix) return;
 
     const currentDoc = view.state.doc.toString();
     if (currentDoc !== activeCode) {
@@ -953,7 +1124,7 @@ export function CodePlayground({
         changes: { from: 0, to: currentDoc.length, insert: activeCode },
       });
     }
-  }, [activeCode]);
+  }, [activeCode, storageKeyPrefix, storageReadyKey]);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-700 bg-gray-950 shadow-lg">
@@ -1038,6 +1209,35 @@ export function CodePlayground({
             )}
           </div>
           <div ref={editorContainerRef} className="min-h-[300px] overflow-auto flex-1" />
+
+          {/* Mobile symbol bar */}
+          {isTouch && (
+            <div
+              className={`flex flex-wrap items-center gap-1 border-t px-2 py-1.5 ${
+                theme === "light"
+                  ? "border-gray-200 bg-gray-50"
+                  : "border-gray-700 bg-gray-800"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={insertIndent}
+                className={symbolBtnClass}
+              >
+                Tab
+              </button>
+              {SYMBOL_KEYS.map((symbol) => (
+                <button
+                  key={symbol}
+                  type="button"
+                  onClick={() => insertSymbol(symbol)}
+                  className={symbolBtnClass}
+                >
+                  {symbol}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Problems Panel (VS Code style) */}
           {(problems.length > 0 || jsErrors.length > 0) && (
