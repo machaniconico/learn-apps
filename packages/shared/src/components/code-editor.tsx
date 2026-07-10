@@ -15,7 +15,6 @@ import { oneDark } from "@codemirror/theme-one-dark";
 import { basicSetup } from "codemirror";
 import type { Extension } from "@codemirror/state";
 import { ProblemsPanel } from "./problems-panel";
-import { useTheme } from "./theme-provider";
 import { createEditorLinter } from "../lib/editor-linter";
 import type { LintMessage } from "../lib/lint";
 import type { ExecutionResult } from "../lib/code-runner";
@@ -50,6 +49,31 @@ const SYMBOL_KEYS = ["(", ")", "{", "}", "[", "]", ";", "=", "<", ">", '"', "'"]
 
 const MONO_STACK =
   "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+
+type EditorTheme = "dark" | "light";
+
+function useDocumentTheme(): EditorTheme {
+  const [theme, setTheme] = useState<EditorTheme>("dark");
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const updateTheme = () => {
+      setTheme(root.classList.contains("dark") ? "dark" : "light");
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  return theme;
+}
 
 export interface CodeEditorProps {
   defaultCode: string;
@@ -103,7 +127,7 @@ export function CodeEditor({
   renderOutput,
   loading,
 }: CodeEditorProps) {
-  const { theme } = useTheme();
+  const theme = useDocumentTheme();
   const accentClasses = ACCENTS[accent] ?? DEFAULT_ACCENT;
 
   const [code, setCode] = useState(defaultCode);
