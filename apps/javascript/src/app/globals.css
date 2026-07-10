@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Scan the shared package for Tailwind classes. It lives outside this app and
+   is reached via a node_modules symlink, which Tailwind v4 does not auto-scan;
+   without this, classes used only in @learn-apps/shared components (CodeEditor,
+   ProblemsPanel, ...) are never emitted into this app's stylesheet. */
+@source "../../../../packages/shared/src";
+
 :root {
   --background: #030712;
   --foreground: #f3f4f6;
