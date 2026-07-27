@@ -58,7 +58,6 @@ func main() {
     fmt.Println(ginCode)
 }`}
           expectedOutput={`=== Gin: 最小のAPIサーバー ===
-
 package main
 
 import "github.com/gin-gonic/gin"

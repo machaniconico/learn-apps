@@ -447,12 +447,6 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: "フレームワーク",
   },
   {
-    term: "middleware（ミドルウェア）",
-    reading: "みどるうぇあ",
-    description: "リクエストとハンドラの間に挟まる処理層。認証・ロギング・CORSなど横断的関心事を各ハンドラから分離して共通化する。",
-    category: "フレームワーク",
-  },
-  {
     term: "GORM",
     reading: "ごーむ",
     description: "GoのActiveRecordパターンによるORM。db.Create・db.First等のメソッドチェーンでSQLを書かずにデータベース操作ができる。",

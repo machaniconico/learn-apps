@@ -23,7 +23,7 @@ export default function ChiRouterPage() {
           net/httpの知識がそのまま活きる設計になっています。
         </p>
         <ul className="list-disc list-inside text-gray-400 space-y-1 text-sm">
-          <li><code className="text-cyan-300">chi.NewRouter()</code> — ルーターの生成（戻り値は<code className="text-cyan-300">chi.Router</code>、中身は<code className="text-cyan-300">http.Handler</code>）</li>
+          <li><code className="text-cyan-300">chi.NewRouter()</code> — ルーターの生成（戻り値は<code className="text-cyan-300">*chi.Mux</code>。<code className="text-cyan-300">chi.Router</code>と<code className="text-cyan-300">http.Handler</code>の両インターフェースを実装）</li>
           <li><code className="text-cyan-300">r.Use(middleware)</code> — <code className="text-cyan-300">func(http.Handler) http.Handler</code>型をそのまま渡せる</li>
           <li><code className="text-cyan-300">r.Route("/users", func(r chi.Router) {"{...}"})</code> — ネストしたルーティング</li>
           <li><code className="text-cyan-300">chi.URLParam(r, "id")</code> — パスパラメータの取得</li>
@@ -68,7 +68,6 @@ func main() {
     fmt.Println(chiCode)
 }`}
           expectedOutput={`=== chi: 最小のAPIサーバー ===
-
 package main
 
 import (

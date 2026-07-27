@@ -131,29 +131,24 @@ import (
     "net/http"
 )
 
-// 多くのフレームワークが最終的に満たすインターフェース
-type Handler interface {
-    ServeHTTP(w http.ResponseWriter, r *http.Request)
-}
-
-func describe(name string, h http.Handler) {
-    _ = h // http.Handlerを実装していることの確認
-    fmt.Printf("%-6s は http.Handler を満たす → http.ListenAndServe(addr, %s) にそのまま渡せる\\n", name, name)
-}
-
 func main() {
-    mux := http.NewServeMux()
-    describe("net/http", mux)
-    describe("gin", mux)  // gin.Engine も http.Handler を実装
-    describe("echo", mux) // echo.Echo も http.Handler を実装
-    describe("chi", mux)  // chi.Router も http.Handler を実装
+    // gin.Engine / echo.Echo / chi.Mux はいずれも http.Handler を実装している。
+    // ここでは標準の *http.ServeMux で代表して、http.Handler として扱えることを確認する。
+    var h http.Handler = http.NewServeMux()
+    fmt.Printf("%T は http.Handler として扱える\\n", h)
+
+    frameworks := []string{"net/http (*http.ServeMux)", "gin (*gin.Engine)", "echo (*echo.Echo)", "chi (*chi.Mux)"}
+    for _, name := range frameworks {
+        fmt.Println("  ・" + name + " → http.ListenAndServe(addr, handler) にそのまま渡せる")
+    }
 
     fmt.Println("\\nfiber だけは fasthttp 独自の型のため、net/http とは互換性がない")
 }`}
-          expectedOutput={`net/http は http.Handler を満たす → http.ListenAndServe(addr, net/http) にそのまま渡せる
-gin    は http.Handler を満たす → http.ListenAndServe(addr, gin) にそのまま渡せる
-echo   は http.Handler を満たす → http.ListenAndServe(addr, echo) にそのまま渡せる
-chi    は http.Handler を満たす → http.ListenAndServe(addr, chi) にそのまま渡せる
+          expectedOutput={`*http.ServeMux は http.Handler として扱える
+  ・net/http (*http.ServeMux) → http.ListenAndServe(addr, handler) にそのまま渡せる
+  ・gin (*gin.Engine) → http.ListenAndServe(addr, handler) にそのまま渡せる
+  ・echo (*echo.Echo) → http.ListenAndServe(addr, handler) にそのまま渡せる
+  ・chi (*chi.Mux) → http.ListenAndServe(addr, handler) にそのまま渡せる
 
 fiber だけは fasthttp 独自の型のため、net/http とは互換性がない
 `}

@@ -86,14 +86,14 @@ db.Delete(&product)
 import "fmt"
 
 func main() {
-    sqlcCode := ` + "`" + `-- query.sql
+    sqlcCode := ` + "`" + `━━ ① query.sql ━━
 -- name: GetProduct :one
 SELECT * FROM products WHERE id = $1;
 
 -- name: CreateProduct :one
 INSERT INTO products (name, price) VALUES ($1, $2) RETURNING *;
 
-// sqlc generate 後に使う生成済みコード
+━━ ② main.go（sqlc generate 後の呼び出し側） ━━
 product, err := queries.GetProduct(ctx, 1)
 if err != nil {
     log.Fatal(err)
@@ -104,14 +104,14 @@ fmt.Println(product.Name, product.Price)
     fmt.Println(sqlcCode)
 }`}
           expectedOutput={`=== sqlc: SQLファーストのワークフロー ===
--- query.sql
+━━ ① query.sql ━━
 -- name: GetProduct :one
 SELECT * FROM products WHERE id = $1;
 
 -- name: CreateProduct :one
 INSERT INTO products (name, price) VALUES ($1, $2) RETURNING *;
 
-// sqlc generate 後に使う生成済みコード
+━━ ② main.go（sqlc generate 後の呼び出し側） ━━
 product, err := queries.GetProduct(ctx, 1)
 if err != nil {
     log.Fatal(err)

@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { GLOSSARY_TERMS } from "@/lib/glossary-data";
 
-const ALL_CATEGORIES = ["すべて", "基礎", "OOP", "コレクション", "関数型", "非同期", "ビルド", "Kotlin特有"] as const;
+const ALL_CATEGORIES = ["すべて", "基礎", "OOP", "コレクション", "関数型", "非同期", "ビルド", "フレームワーク", "Kotlin特有"] as const;
 
 const CATEGORY_COLORS: Record<string, string> = {
   "基礎": "bg-violet-500/20 text-violet-400 border-violet-500/30",
@@ -12,6 +12,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   "関数型": "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
   "非同期": "bg-pink-500/20 text-pink-400 border-pink-500/30",
   "ビルド": "bg-indigo-500/20 text-indigo-400 border-indigo-500/30",
+  "フレームワーク": "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
   "Kotlin特有": "bg-fuchsia-500/20 text-fuchsia-400 border-fuchsia-500/30",
 };
 

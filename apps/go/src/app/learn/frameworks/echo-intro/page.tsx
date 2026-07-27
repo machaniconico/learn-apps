@@ -59,7 +59,6 @@ func main() {
     fmt.Println(echoCode)
 }`}
           expectedOutput={`=== Echo: 最小のAPIサーバー ===
-
 package main
 
 import "github.com/labstack/echo/v4"

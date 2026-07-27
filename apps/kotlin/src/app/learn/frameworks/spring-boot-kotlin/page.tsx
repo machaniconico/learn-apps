@@ -23,7 +23,7 @@ export default function SpringBootKotlinPage() {
           クラスをopenにする必要がある制約などが自動的に解消されます。
         </p>
         <ul className="list-disc list-inside text-gray-400 space-y-1 text-sm">
-          <li>data classでDTO・エンティティを簡潔に定義できる</li>
+          <li>DTOはdata classで簡潔に定義できる（JPAエンティティは通常のclassが推奨）</li>
           <li>null安全によりNullPointerExceptionを防ぎやすい</li>
           <li>コンストラクタが1つならコンストラクタインジェクションが自動で行われる</li>
           <li>suspend funを使ってコルーチンベースの非同期処理を書ける</li>
@@ -33,19 +33,24 @@ export default function SpringBootKotlinPage() {
       <section className="mb-10">
         <h2 className="text-xl font-bold text-white mb-3">data classとエンティティ定義</h2>
         <p className="text-gray-400 mb-4">
-          JPAエンティティやDTOをdata classで定義すると、equals・hashCode・toStringが自動生成され、
-          コード量を大きく減らせます。
+          DTOをdata classで定義すると、equals・hashCode・toStringが自動生成され、コード量を大きく減らせます。
+          一方JPAエンティティは、data classの自動生成equals/hashCodeが全プロパティを比較するため
+          （@GeneratedValueのidはpersist前後で値が変わる）エンティティ同一性が壊れやすく、通常のclassでの定義が推奨です。
         </p>
         <KotlinEditor
           defaultCode={`fun main() {
     val entityExample = """
+// JPAエンティティは通常のclassで定義（data classはequals/hashCodeの都合で非推奨）
 @Entity
-data class Product(
+class Product(
     @Id @GeneratedValue
     val id: Long = 0,
-    val name: String,
-    val price: Int
+    var name: String,
+    var price: Int
 )
+
+// レスポンス用DTOはdata classが最適
+data class ProductDto(val id: Long, val name: String, val price: Int)
 
 @RestController
 @RequestMapping("/api/products")
@@ -62,13 +67,17 @@ class ProductController(private val repository: ProductRepository) {
 
     println(entityExample)
 }`}
-          expectedOutput={`@Entity
-data class Product(
+          expectedOutput={`// JPAエンティティは通常のclassで定義（data classはequals/hashCodeの都合で非推奨）
+@Entity
+class Product(
     @Id @GeneratedValue
     val id: Long = 0,
-    val name: String,
-    val price: Int
+    var name: String,
+    var price: Int
 )
+
+// レスポンス用DTOはdata classが最適
+data class ProductDto(val id: Long, val name: String, val price: Int)
 
 @RestController
 @RequestMapping("/api/products")
@@ -92,17 +101,17 @@ class ProductController(private val repository: ProductRepository) {
         </p>
         <KotlinEditor
           defaultCode={`interface NotificationService {
-    fun notify(message: String): String
+    fun sendNotification(message: String): String
 }
 
 class EmailNotificationService : NotificationService {
-    override fun notify(message: String) = "Email送信: \$message"
+    override fun sendNotification(message: String) = "Email送信: \$message"
 }
 
 // Springではコンストラクタが1つならDIコンテナが自動でBeanを注入する
 class OrderController(private val notificationService: NotificationService) {
     fun placeOrder(item: String): String =
-        notificationService.notify("注文完了: \$item")
+        notificationService.sendNotification("注文完了: \$item")
 }
 
 fun main() {
@@ -134,7 +143,7 @@ class OrderController(private val orderService: OrderService) {
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
     @GetMapping
-    suspend fun getAllOrders(): Flow<OrderDto> =
+    fun getAllOrders(): Flow<OrderDto> =
         orderService.findAll()
 }
     """.trimIndent()
@@ -151,7 +160,7 @@ class OrderController(private val orderService: OrderService) {
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
     @GetMapping
-    suspend fun getAllOrders(): Flow<OrderDto> =
+    fun getAllOrders(): Flow<OrderDto> =
         orderService.findAll()
 }`}
         />

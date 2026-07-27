@@ -41,7 +41,7 @@ export default function AndroidComposePage() {
     val composableExample = """
 @Composable
 fun Greeting(name: String) {
-    Text(text = "Hello, " + name + "!")
+    Text(text = "Hello, \${'$'}name!")
 }
 
 @Composable
@@ -59,7 +59,7 @@ fun UserCard(user: User) {
 }`}
           expectedOutput={`@Composable
 fun Greeting(name: String) {
-    Text(text = "Hello, " + name + "!")
+    Text(text = "Hello, $name!")
 }
 
 @Composable
@@ -88,7 +88,7 @@ fun Counter() {
     var count by remember { mutableStateOf(0) }
 
     Column {
-        Text(text = "Count: " + count)
+        Text(text = "Count: \${'$'}count")
         Button(onClick = { count++ }) {
             Text("増やす")
         }
@@ -103,7 +103,7 @@ fun Counter() {
     var count by remember { mutableStateOf(0) }
 
     Column {
-        Text(text = "Count: " + count)
+        Text(text = "Count: $count")
         Button(onClick = { count++ }) {
             Text("増やす")
         }

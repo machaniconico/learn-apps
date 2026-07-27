@@ -61,7 +61,7 @@ fun main() {
         for (row in adults) {
             val name = row[Users.name]
             val age = row[Users.age]
-            println(name + ": " + age + "歳")
+            println("\${'$'}name: \${'$'}{age}歳")
         }
     }
 }
@@ -91,7 +91,7 @@ fun main() {
         for (row in adults) {
             val name = row[Users.name]
             val age = row[Users.age]
-            println(name + ": " + age + "歳")
+            println("$name: \${age}歳")
         }
     }
 }`}
@@ -127,7 +127,7 @@ fun main() {
 
         val adults = User.find { Users.age greater 20 }
         for (u in adults) {
-            println(u.name + ": " + u.age + "歳")
+            println("\${'$'}{u.name}: \${'$'}{u.age}歳")
         }
     }
 }
@@ -155,7 +155,7 @@ fun main() {
 
         val adults = User.find { Users.age greater 20 }
         for (u in adults) {
-            println(u.name + ": " + u.age + "歳")
+            println("\${u.name}: \${u.age}歳")
         }
     }
 }`}

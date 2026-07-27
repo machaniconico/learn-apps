@@ -8,34 +8,13 @@ import {
   getOverallProgress,
   isCategoryComplete,
 } from "@/lib/progress";
+import { CATEGORIES } from "@/lib/lessons-data";
 
-const CATEGORIES_WITH_COUNTS = [
-  { id: "basics", name: "Kotlin基礎", lessonCount: 7 },
-  { id: "control", name: "制御構文", lessonCount: 6 },
-  { id: "functions", name: "関数", lessonCount: 7 },
-  { id: "collections", name: "コレクション", lessonCount: 8 },
-  { id: "strings", name: "文字列操作", lessonCount: 6 },
-  { id: "null-safety", name: "Null安全", lessonCount: 6 },
-  { id: "lambda", name: "ラムダ式", lessonCount: 8 },
-  { id: "scope-functions", name: "スコープ関数", lessonCount: 5 },
-  { id: "classes", name: "クラス", lessonCount: 8 },
-  { id: "inheritance", name: "継承", lessonCount: 6 },
-  { id: "objects", name: "オブジェクト", lessonCount: 5 },
-  { id: "generics", name: "ジェネリクス", lessonCount: 6 },
-  { id: "exceptions", name: "例外処理", lessonCount: 5 },
-  { id: "coroutines", name: "コルーチン", lessonCount: 8 },
-  { id: "dsl", name: "DSL", lessonCount: 5 },
-  { id: "io", name: "I/O", lessonCount: 5 },
-  { id: "android", name: "Android入門", lessonCount: 7 },
-  { id: "compose", name: "Jetpack Compose", lessonCount: 7 },
-  { id: "multiplatform", name: "KMP", lessonCount: 5 },
-  { id: "testing", name: "テスト", lessonCount: 6 },
-  { id: "patterns", name: "設計パターン", lessonCount: 6 },
-  { id: "functional", name: "関数型", lessonCount: 6 },
-  { id: "algorithms", name: "アルゴリズム", lessonCount: 6 },
-  { id: "advanced", name: "上級機能", lessonCount: 6 },
-  { id: "ecosystem", name: "エコシステム", lessonCount: 5 },
-];
+const CATEGORIES_WITH_COUNTS = CATEGORIES.map((cat) => ({
+  id: cat.id,
+  name: cat.name,
+  lessonCount: cat.lessons.length,
+}));
 
 function formatDate(isoString: string): string {
   const d = new Date(isoString);
