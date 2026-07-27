@@ -81,6 +81,7 @@ const NAV_GROUPS = [
       { href: "/learn/design", label: "設計パターン" },
       { href: "/learn/algorithms", label: "アルゴリズム" },
       { href: "/learn/ecosystem", label: "Goエコシステム" },
+      { href: "/learn/frameworks", label: "フレームワーク入門" },
     ],
   },
 ];

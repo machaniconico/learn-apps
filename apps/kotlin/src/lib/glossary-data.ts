@@ -426,6 +426,48 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     description: "Kotlinで書かれた非同期Webフレームワーク。サーバーサイドおよびクライアントサイドの両方をサポート。コルーチンベースで軽量かつ高速に動作する。",
     category: "ビルド",
   },
+  {
+    term: "Ktorプラグイン",
+    reading: "けーたーぷらぐいん",
+    description: "Ktorアプリケーションに機能を追加する仕組み。`install(ContentNegotiation)` のように使い、シリアライズ・認証・ロギングなどを横断的に組み込める。",
+    category: "ビルド",
+  },
+  {
+    term: "コンテンツネゴシエーション",
+    reading: "こんてんつねごしえーしょん",
+    description: "リクエスト・レスポンスの内容をJSONなどの形式へ自動的に変換する仕組み。KtorではContentNegotiationプラグインとkotlinx.serializationを組み合わせて実現する。",
+    category: "ビルド",
+  },
+  {
+    term: "Spring Boot",
+    reading: "すぷりんぐぶーと",
+    description: "Springフレームワークをベースにした開発簡素化フレームワーク。自動設定と組み込みサーバーによりXML設定なしでアプリケーションを構築できる。kotlin(\"plugin.spring\")によりKotlinとも統合しやすい。",
+    category: "ビルド",
+  },
+  {
+    term: "コンストラクタインジェクション",
+    reading: "こんすとらくたいんじぇくしょん",
+    description: "依存オブジェクトをコンストラクタ経由で注入するDIパターン。Springではコンストラクタが1つのクラスに対して自動的にBeanが注入される。Kotlinのプライマリコンストラクタと相性が良い。",
+    category: "ビルド",
+  },
+  {
+    term: "Exposed",
+    reading: "えくすぽーずど",
+    description: "JetBrainsが開発するKotlin向けのSQLフレームワーク（ORM）。SQLに近い書き方のDSLスタイルと、エンティティクラスとして扱うDAOスタイルの2つのAPIを提供する。",
+    category: "ビルド",
+  },
+  {
+    term: "Jetpack Compose",
+    reading: "じぇっとぱっくこんぽーず",
+    description: "Google製のAndroid向け宣言的UIツールキット。XMLレイアウトを書かず、Kotlinの関数でUIの状態を記述する。状態が変化すると関連するUIだけが自動的に再描画される。",
+    category: "ビルド",
+  },
+  {
+    term: "@Composable",
+    reading: "こんぽーざぶる",
+    description: "Jetpack ComposeでUI部品を表す関数に付けるアノテーション。付けられた関数はComposable関数として、他のComposable関数から呼び出し・組み合わせが可能になる。",
+    category: "ビルド",
+  },
   // ── Kotlin特有 ──────────────────────────────────────────────────────────────
   {
     term: "スマートキャスト",

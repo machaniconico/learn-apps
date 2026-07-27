@@ -285,6 +285,17 @@ const ecosystemLessons: Lesson[] = [
   { id: "community", title: "コミュニティ", description: "Goのバージョン管理と情報源", category: "ecosystem", order: 5 },
 ];
 
+// === 26. フレームワーク入門 ===
+const frameworksLessons: Lesson[] = [
+  { id: "web-frameworks-overview", title: "Goウェブフレームワークの全体像", description: "net/httpとフレームワークの関係、gin/echo/chi/fiberの位置づけ", category: "frameworks", order: 1 },
+  { id: "gin-intro", title: "Gin入門", description: "ルーター・ハンドラ・JSONレスポンス・パスパラメータ", category: "frameworks", order: 2 },
+  { id: "gin-middleware", title: "Ginの実践", description: "ミドルウェア・ルートグループ・バリデーション", category: "frameworks", order: 3 },
+  { id: "echo-intro", title: "Echo入門", description: "Echoの特徴・ルーティング・エラーハンドリング", category: "frameworks", order: 4 },
+  { id: "chi-router", title: "chiと標準ライブラリ互換設計", description: "net/httpとの互換性という設計思想", category: "frameworks", order: 5 },
+  { id: "orm-libraries", title: "GORMとsqlc", description: "データ層ライブラリの比較と基本使用法", category: "frameworks", order: 6 },
+  { id: "framework-selection", title: "フレームワーク選定基準", description: "標準ライブラリとフレームワークの使い分け", category: "frameworks", order: 7 },
+];
+
 export const CATEGORIES: CategoryInfo[] = [
   { id: "basics", name: "Go基礎", path: "/learn/basics", color: "blue", difficulty: "beginner", lessons: basicsLessons },
   { id: "control", name: "制御構文", path: "/learn/control", color: "cyan", difficulty: "beginner", lessons: controlLessons },
@@ -311,6 +322,7 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: "design", name: "設計パターン", path: "/learn/design", color: "violet", difficulty: "advanced", lessons: designLessons },
   { id: "algorithms", name: "アルゴリズム", path: "/learn/algorithms", color: "indigo", difficulty: "advanced", lessons: algorithmsLessons },
   { id: "ecosystem", name: "Goエコシステム", path: "/learn/ecosystem", color: "green", difficulty: "advanced", lessons: ecosystemLessons },
+  { id: "frameworks", name: "フレームワーク入門", path: "/learn/frameworks", color: "yellow", difficulty: "advanced", lessons: frameworksLessons },
 ];
 
 export function getAllLessons(categoryId: string): Lesson[] {

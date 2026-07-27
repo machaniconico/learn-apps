@@ -286,6 +286,17 @@ const ECOSYSTEM_LESSONS: Lesson[] = [
   { id: "community-resources", title: "コミュニティとリソース", description: "公式ドキュメント、コミュニティフォーラム、学習リソースなどKotlinの情報源を学びます。", category: "ecosystem", order: 5 },
 ];
 
+// 26. frameworks - フレームワーク入門
+const FRAMEWORKS_LESSONS: Lesson[] = [
+  { id: "frameworks-overview", title: "Kotlinフレームワークの全体像", description: "Ktor・Spring Boot・Android・Kotlin Multiplatformなど、Kotlinを取り巻く主要フレームワークの位置づけと使い分けの全体像を学びます。", category: "frameworks", order: 1 },
+  { id: "ktor-intro", title: "Ktor入門", description: "Ktorの組み込みサーバーの起動方法、ルーティングの書き方、リクエスト・レスポンスの基本的な処理方法を学びます。", category: "frameworks", order: 2 },
+  { id: "ktor-features", title: "Ktorの機能", description: "プラグイン機構によるKtorの拡張方法、kotlinx.serializationを使ったコンテンツネゴシエーション、認証の設定方法を学びます。", category: "frameworks", order: 3 },
+  { id: "spring-boot-kotlin", title: "Spring BootとKotlin", description: "data classやnull安全などKotlinの言語機能とSpring Bootの親和性、コンストラクタインジェクションによるDIの書き方を学びます。", category: "frameworks", order: 4 },
+  { id: "exposed-orm", title: "Exposed入門", description: "JetBrains製ORMであるExposedのDSLスタイルとDAOスタイルという2つのAPIの違いと使い分けを学びます。", category: "frameworks", order: 5 },
+  { id: "android-compose", title: "AndroidとJetpack Compose", description: "KotlinがAndroid公式言語として採用された背景と、Jetpack Composeによる宣言的UIの基本概念を学びます。", category: "frameworks", order: 6 },
+  { id: "framework-selection", title: "フレームワーク選定基準", description: "サーバーサイド・モバイル・マルチプラットフォームという開発対象に応じた適切なフレームワークの選定基準を学びます。", category: "frameworks", order: 7 },
+];
+
 export const CATEGORIES: CategoryInfo[] = [
   { id: "basics", name: "Kotlin基礎", path: "/learn/basics", color: "blue", difficulty: "beginner", lessons: BASICS_LESSONS },
   { id: "control", name: "制御構文", path: "/learn/control", color: "blue", difficulty: "beginner", lessons: CONTROL_LESSONS },
@@ -312,6 +323,7 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: "build", name: "Gradle・ビルド", path: "/learn/build", color: "indigo", difficulty: "intermediate", lessons: BUILD_LESSONS },
   { id: "design", name: "デザインパターン", path: "/learn/design", color: "purple", difficulty: "advanced", lessons: DESIGN_LESSONS },
   { id: "ecosystem", name: "Kotlinエコシステム", path: "/learn/ecosystem", color: "purple", difficulty: "advanced", lessons: ECOSYSTEM_LESSONS },
+  { id: "frameworks", name: "フレームワーク入門", path: "/learn/frameworks", color: "purple", difficulty: "advanced", lessons: FRAMEWORKS_LESSONS },
 ];
 
 export function getAllLessons(categoryId: string): Lesson[] {

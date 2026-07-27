@@ -421,4 +421,53 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     description: "複数のGoリンターを統合して実行するツール。CI/CDパイプラインでのコード品質チェックに広く使われる。",
     category: "ツール",
   },
+  // ── フレームワーク ────────────────────────────────────────────────────────────
+  {
+    term: "gin",
+    reading: "じん",
+    description: "radix treeベースの高速ルーティングとJSONバインディングが特徴の人気Webフレームワーク。gin.Context経由でリクエスト・レスポンスを操作する。",
+    category: "フレームワーク",
+  },
+  {
+    term: "echo",
+    reading: "えこー",
+    description: "統一されたコンテキストAPIとエラーハンドリングを持つWebフレームワーク。カスタムHTTPErrorHandlerで集約的なエラー処理ができる。",
+    category: "フレームワーク",
+  },
+  {
+    term: "chi",
+    reading: "かい",
+    description: "net/httpの型（http.Handler）と完全互換の軽量ルーター。ミドルウェアはfunc(http.Handler) http.Handler型で標準ライブラリと自然に組み合わせられる。",
+    category: "フレームワーク",
+  },
+  {
+    term: "fiber",
+    reading: "ふぁいばー",
+    description: "Express.js風のAPIを持つWebフレームワーク。基盤がfasthttpのためnet/httpの型とは互換性がない点に注意が必要。",
+    category: "フレームワーク",
+  },
+  {
+    term: "middleware（ミドルウェア）",
+    reading: "みどるうぇあ",
+    description: "リクエストとハンドラの間に挟まる処理層。認証・ロギング・CORSなど横断的関心事を各ハンドラから分離して共通化する。",
+    category: "フレームワーク",
+  },
+  {
+    term: "GORM",
+    reading: "ごーむ",
+    description: "GoのActiveRecordパターンによるORM。db.Create・db.First等のメソッドチェーンでSQLを書かずにデータベース操作ができる。",
+    category: "フレームワーク",
+  },
+  {
+    term: "sqlc",
+    reading: "えすきゅーえるしー",
+    description: "生SQLからGoの型安全なコードを生成するツール。ORMと異なりランタイムのリフレクションを使わず、コンパイル時に検証できる。",
+    category: "フレームワーク",
+  },
+  {
+    term: "route group（ルートグループ）",
+    reading: "るーとぐるーぷ",
+    description: "共通のパスプレフィックスやミドルウェアをまとめて適用するルーティングの単位。/api/v1のようなバージョニングや認証範囲の指定に使われる。",
+    category: "フレームワーク",
+  },
 ];

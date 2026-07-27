@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { GLOSSARY_TERMS } from "@/lib/glossary-data";
 
-const ALL_CATEGORIES = ["すべて", "基礎", "関数・型", "並行処理", "パッケージ", "Web・API", "テスト", "ツール"] as const;
+const ALL_CATEGORIES = ["すべて", "基礎", "関数・型", "並行処理", "パッケージ", "Web・API", "テスト", "ツール", "フレームワーク"] as const;
 
 const CATEGORY_COLORS: Record<string, string> = {
   "基礎": "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
@@ -13,6 +13,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   "Web・API": "bg-blue-500/20 text-blue-400 border-blue-500/30",
   "テスト": "bg-amber-500/20 text-amber-400 border-amber-500/30",
   "ツール": "bg-indigo-500/20 text-indigo-400 border-indigo-500/30",
+  "フレームワーク": "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
 };
 
 export default function GlossaryPage() {
