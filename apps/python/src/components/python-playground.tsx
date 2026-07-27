@@ -103,6 +103,9 @@ sys.stderr = _stderr_capture
 `);
 
       try {
+        // コード内のimport文を解析し、numpy・pandas・scikit-learnなど
+        // 必要なパッケージをPyodideの配布物から動的に読み込む
+        await pyodide.loadPackagesFromImports(code);
         pyodide.runPython(code);
       } catch (err: unknown) {
         // Execution error - capture it

@@ -27,6 +27,14 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/learn/typescript", label: "TS" },
       { href: "/learn/nextjs", label: "Next.js" },
       { href: "/learn/state-mgmt", label: "状態管理" },
+      { href: "/learn/vue", label: "Vue" },
+    ],
+  },
+  {
+    label: "アプリ開発",
+    items: [
+      { href: "/learn/react-native", label: "RN" },
+      { href: "/learn/desktop", label: "デスクトップ" },
     ],
   },
   {

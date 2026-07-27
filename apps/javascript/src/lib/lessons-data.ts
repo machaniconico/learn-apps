@@ -43,6 +43,9 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: "code-review", name: "コードレビュー", path: "/learn/code-review", color: "orange", difficulty: "beginner", lessons: [] },
   { id: "openapi", name: "API仕様書", path: "/learn/openapi", color: "green", difficulty: "intermediate", lessons: [] },
   { id: "storybook", name: "Storybook", path: "/learn/storybook", color: "pink", difficulty: "intermediate", lessons: [] },
+  { id: "vue", name: "Vue入門", path: "/learn/vue", color: "green", difficulty: "beginner", lessons: [] },
+  { id: "react-native", name: "React Native入門", path: "/learn/react-native", color: "cyan", difficulty: "intermediate", lessons: [] },
+  { id: "desktop", name: "デスクトップアプリ開発", path: "/learn/desktop", color: "indigo", difficulty: "intermediate", lessons: [] },
 ];
 
 export function getCategoryInfo(categoryId: string): CategoryInfo | undefined {
@@ -288,6 +291,33 @@ export const STORYBOOK_LESSONS: Lesson[] = [
   { id: "advanced", title: "実践的な活用", description: "アドオン、ビジュアルテスト、ドキュメント生成", category: "storybook", order: 3 },
 ];
 
+export const VUE_LESSONS: Lesson[] = [
+  { id: "vue-intro", title: "Vueの基本とSFC", description: "単一ファイルコンポーネントとテンプレート構文", category: "vue", order: 1 },
+  { id: "reactivity", title: "リアクティビティシステム", description: "ref、reactive、computed、watch", category: "vue", order: 2 },
+  { id: "vue-components", title: "コンポーネント間の連携", description: "props、emit、slotでデータをやり取り", category: "vue", order: 3 },
+  { id: "composition-api", title: "Composition API", description: "setup構文とcomposableの切り出し", category: "vue", order: 4 },
+  { id: "nuxt-intro", title: "Nuxtの役割", description: "SSR、SSG、ファイルベースルーティング", category: "vue", order: 5 },
+  { id: "vue-ecosystem", title: "Vueのエコシステム", description: "Pinia、Vue Router、Reactとの使い分け", category: "vue", order: 6 },
+];
+
+export const REACT_NATIVE_LESSONS: Lesson[] = [
+  { id: "rn-intro", title: "React Nativeの仕組み", description: "New ArchitectureとExpoの位置づけ", category: "react-native", order: 1 },
+  { id: "rn-components", title: "基本コンポーネント", description: "View、Text、Image、FlatList", category: "react-native", order: 2 },
+  { id: "rn-styling", title: "スタイリングとレイアウト", description: "StyleSheetとFlexboxレイアウト", category: "react-native", order: 3 },
+  { id: "rn-navigation", title: "画面遷移", description: "React Navigationの基本", category: "react-native", order: 4 },
+  { id: "rn-native-features", title: "ネイティブ機能の利用", description: "カメラ・位置情報・権限、Expo SDK", category: "react-native", order: 5 },
+  { id: "rn-vs-flutter", title: "React Native vs Flutter", description: "選定基準とWebスキル再利用の観点", category: "react-native", order: 6 },
+];
+
+export const DESKTOP_LESSONS: Lesson[] = [
+  { id: "desktop-overview", title: "デスクトップアプリ開発の全体像", description: "Electron vs Tauriの構造比較", category: "desktop", order: 1 },
+  { id: "tauri-intro", title: "Tauri入門", description: "Tauri v2のアーキテクチャ：WebView + Rust", category: "desktop", order: 2 },
+  { id: "tauri-commands", title: "Tauriのコマンドとイベント", description: "invoke、コマンド定義、フロントとの通信", category: "desktop", order: 3 },
+  { id: "electron-intro", title: "Electron入門", description: "main/rendererプロセスとIPC", category: "desktop", order: 4 },
+  { id: "desktop-packaging", title: "配布とパッケージング", description: "コード署名、自動更新の概観", category: "desktop", order: 5 },
+  { id: "desktop-selection", title: "フレームワークの選定基準", description: "バンドルサイズ・セキュリティ・エコシステム", category: "desktop", order: 6 },
+];
+
 export function getAllLessons(category: string): Lesson[] {
   switch (category) {
     case "html": return HTML_LESSONS;
@@ -315,6 +345,9 @@ export function getAllLessons(category: string): Lesson[] {
     case "code-review": return CODE_REVIEW_LESSONS;
     case "openapi": return OPENAPI_LESSONS;
     case "storybook": return STORYBOOK_LESSONS;
+    case "vue": return VUE_LESSONS;
+    case "react-native": return REACT_NATIVE_LESSONS;
+    case "desktop": return DESKTOP_LESSONS;
     default: return [];
   }
 }
