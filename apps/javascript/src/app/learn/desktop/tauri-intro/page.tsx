@@ -72,8 +72,10 @@ export default function TauriIntroLesson() {
 ├── src-tauri/              # Rustバックエンド
 │   ├── src/
 │   │   └── main.rs
+│   ├── capabilities/
+│   │   └── default.json   # 権限（Capabilities）の設定
 │   ├── Cargo.toml          # Rustの依存関係
-│   └── tauri.conf.json     # アプリ設定（ウィンドウサイズ、権限など）
+│   └── tauri.conf.json     # アプリ設定（ウィンドウサイズなど）
 ├── package.json            # フロントエンドの依存関係（npm/pnpm）
 └── vite.config.ts`}</code>
         </pre>
@@ -97,9 +99,9 @@ fn main() {
         .expect("Tauriアプリの起動に失敗しました");
 }`}</code>
         </pre>
+        <p className="text-gray-500 text-xs font-mono mb-2">src-tauri/tauri.conf.json（抜粋）</p>
         <pre className="bg-gray-950 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm leading-relaxed mt-4">
-          <code className="text-gray-300">{`// src-tauri/tauri.conf.json（抜粋）
-{
+          <code className="text-gray-300">{`{
   "productName": "my-tauri-app",
   "app": {
     "windows": [

@@ -14,7 +14,7 @@ const quizQuestions: QuizQuestion[] = [
       "PDFファイル",
     ],
     answer: 0,
-    explanation: "React NativeはWebViewではなく、iOSのUIKit/SwiftUIやAndroidのViewといった各プラットフォームのネイティブUIコンポーネントにマッピングされて描画されます。",
+    explanation: "React NativeはWebViewではなく、iOSのUIKitやAndroidのViewといった各プラットフォームのネイティブUIコンポーネントにマッピングされて描画されます。",
   },
   {
     question: "React NativeのNew Architectureに含まれる仕組みはどれ？",

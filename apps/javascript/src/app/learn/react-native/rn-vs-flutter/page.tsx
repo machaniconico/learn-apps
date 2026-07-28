@@ -60,7 +60,7 @@ export default function RnVsFlutterLesson() {
 //
 // React Native:
 //   JavaScript/TypeScript --> JSブリッジ/JSI --> ネイティブUIコンポーネント
-//   （iOSのUIKit/SwiftUI、AndroidのViewをそのまま使う）
+//   （iOSのUIKit、AndroidのViewをそのまま使う）
 //
 // Flutter:
 //   Dart --> Flutterエンジン（Skia/Impeller）--> 自前で全ピクセルを描画

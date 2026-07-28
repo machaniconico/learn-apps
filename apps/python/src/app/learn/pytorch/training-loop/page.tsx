@@ -68,13 +68,13 @@ print(pytorch_code)`} />
 
 # 学習データ(random_stateで再現性を確保)
 rng = np.random.RandomState(0)
-X = rng.uniform(0, 10, size=20)
+X = rng.uniform(-5, 5, size=20)
 y_true = 2 * X + 1 + rng.normal(0, 0.5, size=20)  # 真の関係: y = 2x + 1 + ノイズ
 
 w, b = 0.0, 0.0   # パラメータの初期値
-lr = 0.01         # 学習率
+lr = 0.05         # 学習率
 
-for epoch in range(5):
+for epoch in range(40):
     y_pred = w * X + b                              # 順伝播に相当
     loss = np.mean((y_pred - y_true) ** 2)           # 損失関数(MSE)に相当
 
@@ -86,7 +86,8 @@ for epoch in range(5):
     w -= lr * grad_w
     b -= lr * grad_b
 
-    print(f"epoch {epoch+1}: loss={loss:.4f} w={w:.4f} b={b:.4f}")
+    if (epoch + 1) % 10 == 0 or epoch == 0:
+        print(f"epoch {epoch+1}: loss={loss:.4f} w={w:.4f} b={b:.4f}")
 
 print("\\nエポックを重ねるごとにlossが減り、w・bが真の値(w=2, b=1)に近づいていきます。")`} />
       </section>

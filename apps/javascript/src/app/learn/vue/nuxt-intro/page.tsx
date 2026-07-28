@@ -123,11 +123,12 @@ export default defineNuxtConfig({
       routes: ["/", "/about"],
     },
   },
-});
 
-// ページ単位でも制御できる
-// pages/dashboard.vue
-// definePageMeta({ ssr: false }); // このページだけSPA的に動作させる`}</code>
+  // ルート単位でもレンダリングモードを制御できる
+  routeRules: {
+    "/dashboard/**": { ssr: false }, // 管理画面配下だけSPA的に動作させる
+  },
+});`}</code>
         </pre>
         <p className="text-gray-400 text-sm mt-3">
           初回表示速度とSEOを重視するなら<strong className="text-green-400">SSR</strong>や<strong className="text-green-400">SSG</strong>、

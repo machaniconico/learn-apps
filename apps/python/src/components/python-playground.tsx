@@ -45,6 +45,7 @@ export function PythonPlayground({ defaultCode = DEFAULT_CODE, height = "300px" 
   const [loading, setLoading] = useState(false);
   const [pyodideReady, setPyodideReady] = useState(false);
   const [pyodideError, setPyodideError] = useState(false);
+  const [loadingPackages, setLoadingPackages] = useState(false);
   const [problems, setProblems] = useState<LintMessage[]>([]);
   const [runtimeErrors, setRuntimeErrors] = useState<string[]>([]);
   const [showHint, setShowHint] = useState(true);
@@ -90,6 +91,14 @@ export function PythonPlayground({ defaultCode = DEFAULT_CODE, height = "300px" 
       const pyodide: any = await loadPyodideInstance();
       setPyodideReady(true);
 
+      // コード内のimport文を解析し、numpy・pandas・scikit-learnなど
+      // 必要なパッケージをPyodideの配布物から動的に読み込む
+      // (stdoutリダイレクトの前に済ませ、リダイレクト区間を非同期処理を挟まない
+      //  同期的なブロックに保つことで、並行実行時の出力混線を避ける)
+      setLoadingPackages(true);
+      await pyodide.loadPackagesFromImports(code);
+      setLoadingPackages(false);
+
       const captured: string[] = [];
 
       // Redirect stdout/stderr
@@ -103,9 +112,6 @@ sys.stderr = _stderr_capture
 `);
 
       try {
-        // コード内のimport文を解析し、numpy・pandas・scikit-learnなど
-        // 必要なパッケージをPyodideの配布物から動的に読み込む
-        await pyodide.loadPackagesFromImports(code);
         pyodide.runPython(code);
       } catch (err: unknown) {
         // Execution error - capture it
@@ -135,8 +141,15 @@ sys.stderr = sys.__stderr__
       setOutput(`Pyodideの読み込みに失敗しました:\n${msg}`);
     } finally {
       setLoading(false);
+      setLoadingPackages(false);
     }
   }, [code, loadPyodideInstance]);
+
+  const runningLabel = !pyodideReady
+    ? "Pythonを読み込み中..."
+    : loadingPackages
+      ? "パッケージを読み込み中..."
+      : "実行中...";
 
   return (
     <div className="rounded-xl border border-gray-700 overflow-hidden bg-gray-900">
@@ -185,7 +198,7 @@ sys.stderr = sys.__stderr__
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                {pyodideReady ? "実行中..." : "Pythonを読み込み中..."}
+                {runningLabel}
               </>
             ) : (
               <>
@@ -223,7 +236,7 @@ sys.stderr = sys.__stderr__
           <pre className="px-4 py-3 text-sm font-mono text-gray-200 bg-gray-950 min-h-[60px] max-h-64 overflow-auto whitespace-pre-wrap">
             {loading && !output ? (
               <span className="text-gray-500">
-                {pyodideReady ? "実行中..." : "Pythonを読み込み中..."}
+                {runningLabel}
               </span>
             ) : (
               output

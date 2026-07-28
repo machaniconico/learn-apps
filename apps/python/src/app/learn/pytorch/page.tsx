@@ -27,7 +27,7 @@ const quizQuestions: QuizQuestion[] = [
     explanation: "nn.Module はPyTorchの全てのレイヤー・モデルの基底クラスです。__init__でレイヤーを定義し、forward()で順伝播の計算を書きます。",
   },
   {
-    question: "典型的な学習ループで、勾配を初期化するために毎エポック呼び出す処理はどれですか？",
+    question: "典型的な学習ループで、各バッチの学習前に勾配を初期化するために呼び出す処理はどれですか？",
     options: ["optimizer.step()", "optimizer.zero_grad()", "loss.backward()", "model.eval()"],
     answer: 1,
     explanation: "PyTorchでは勾配がデフォルトで累積されるため、各バッチの学習前に optimizer.zero_grad() で前回の勾配をリセットする必要があります。",

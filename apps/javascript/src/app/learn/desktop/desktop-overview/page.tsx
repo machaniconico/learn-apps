@@ -116,7 +116,7 @@ export default function DesktopOverviewLesson() {
 // フロントエンド       | HTML/CSS/JS（自由）      | HTML/CSS/JS（自由）
 // 典型的な配布サイズ    | 大きい（~50-150MB）      | 小さい（~3-10MB）
 // メモリ使用量         | 多め                    | 少なめ
-// 開発元              | GitHub発、現在OpenJS財団 | Tauriプロジェクト（Rust財団関連）`}</code>
+// 開発元              | GitHub発、現在OpenJS財団 | Tauri Foundation（The Commons Conservancy傘下）`}</code>
         </pre>
         <p className="text-gray-400 text-sm mt-3">
           フロントエンドの書き方はどちらもほぼ同じです。次のレッスンからそれぞれの具体的な使い方を見ていきます。

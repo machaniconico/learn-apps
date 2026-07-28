@@ -22,8 +22,8 @@ const quizQuestions: QuizQuestion[] = [
     explanation: "StyleSheet.create()はスタイルオブジェクトを内部的にID化し、ネイティブ側との橋渡しのシリアライズコストを減らします。単なるオブジェクトリテラルでも動作しますが、慣習として推奨されます。",
   },
   {
-    question: "子要素を横方向いっぱいに広げたいときに使うプロパティはどれ？",
-    options: ["flex: 1（親のjustifyContentがrowの場合はwidth系）", "position: absolute", "display: block", "float: left"],
+    question: "余ったスペースを埋めるように子要素を伸ばしたいときに使うプロパティはどれ？",
+    options: ["flex: 1（主軸方向に伸長）", "position: absolute", "display: block", "float: left"],
     answer: 0,
     explanation: "React NativeのFlexboxではflex: 1を指定すると、残りのスペースを埋めるように子要素が拡大します。position:absoluteやfloatは限定的な用途向けです。",
   },
@@ -61,9 +61,11 @@ const styles = StyleSheet.create({
     padding: 16,          // pxは書かない。数値=論理ピクセル（dp/pt）
     borderRadius: 12,
     backgroundColor: "#1f2937",
-    shadowColor: "#000",   // iOS向けの影
+    shadowColor: "#000",                     // iOS向けの影
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
-    elevation: 4,          // Android向けの影
+    shadowRadius: 4,
+    elevation: 4,                            // Android向けの影
   },
   title: {
     fontSize: 18,

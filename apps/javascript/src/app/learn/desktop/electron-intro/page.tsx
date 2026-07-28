@@ -107,13 +107,11 @@ showVersion();
         <h2 className="text-xl font-bold text-white mb-3">IPCの仕組みを純JSで再現する</h2>
         <p className="text-gray-300 leading-relaxed mb-4">
           ElectronのIPC（プロセス間通信）は複雑に見えますが、本質は「イベント名をキーにしたメッセージのやり取り」です。
-          Node.jsの<code className="text-indigo-400 bg-gray-800 px-1.5 py-0.5 rounded">EventEmitter</code>だけで、その仕組みの核となる部分を再現できます。
+          <code className="text-indigo-400 bg-gray-800 px-1.5 py-0.5 rounded">Map</code>とコールバックだけで、その仕組みの核となる部分を再現できます。
         </p>
         <pre className="bg-gray-950 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm leading-relaxed">
-          <code className="text-gray-300">{`// IPCの"handle / invoke"パターンを純JSのEventEmitterで再現する
-const { EventEmitter } = require("node:events");
-
-class SimpleIpc extends EventEmitter {
+          <code className="text-gray-300">{`// IPCの"handle / invoke"パターンを純JSのMapとコールバックで再現する
+class SimpleIpc {
   handlers = new Map();
 
   // mainプロセス側: ipcMain.handle(channel, fn) 相当

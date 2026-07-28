@@ -7,7 +7,7 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "Tauriのセキュリティモデルの特徴として正しいものはどれ？",
     options: [
-      "コマンドごとに許可（Allowlist/Capabilities）を明示的に設定する必要がある",
+      "コマンドごとに許可（Capabilities）を明示的に設定する必要がある",
       "全てのRust関数がデフォルトで無制限に公開される",
       "セキュリティ機能は一切提供されない",
       "フロントエンドから任意のシステムコールが常に可能",

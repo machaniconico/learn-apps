@@ -115,16 +115,17 @@ async function watchLocation(onUpdate: (coords: Location.LocationObjectCoords) =
         </p>
         <pre className="bg-gray-950 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm leading-relaxed">
           <code className="text-gray-300">{`import * as ImagePicker from "expo-image-picker";
+import { Alert } from "react-native";
 
 async function pickImage() {
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (status !== "granted") {
-    alert("写真ライブラリへのアクセスが許可されていません");
+    Alert.alert("写真ライブラリへのアクセスが許可されていません");
     return;
   }
 
   const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ImagePicker.MediaTypeOptions.Images,
+    mediaTypes: ["images"], // MediaTypeOptions.Imagesは非推奨、配列指定が現行API
     quality: 0.8, // 圧縮率（0〜1）
   });
 
@@ -146,7 +147,7 @@ async function pickImage() {
       }
     },
     "android": {
-      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE"]
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"]
     }
   }
 }`}</code>

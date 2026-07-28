@@ -50,20 +50,21 @@ export default function DesktopPackagingLesson() {
           開発が終わったら、各OS向けのインストーラー（Windowsの.exe/.msi、macOSの.dmg、Linuxの.AppImage/.deb）を生成します。
           ElectronもTauriも、この工程を自動化するビルドツールを提供しています。
         </p>
+        <p className="text-gray-500 text-xs font-mono mb-2">src-tauri/tauri.conf.json（bundle設定の抜粋）</p>
         <pre className="bg-gray-950 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm leading-relaxed">
-          <code className="text-gray-300">{`// Tauri: src-tauri/tauri.conf.json（bundle設定の抜粋）
-{
+          <code className="text-gray-300">{`{
+  "identifier": "com.example.myapp",
   "bundle": {
     "active": true,
     "targets": ["msi", "nsis", "dmg", "deb", "appimage"],
-    "identifier": "com.example.myapp",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"]
   }
-}
-
-// コマンド1つで各OS向けインストーラーを生成
-// $ npm run tauri build`}</code>
+}`}</code>
         </pre>
+        <p className="text-gray-400 text-sm mt-3">
+          コマンド1つで各OS向けインストーラーを生成できます（<code className="text-indigo-400 bg-gray-800 px-1.5 py-0.5 rounded">$ npm run tauri build</code>）。
+          なお<code className="text-indigo-400 bg-gray-800 px-1.5 py-0.5 rounded">identifier</code>はTauri v2ではbundleの外側、設定ファイルのルート直下に置く必須フィールドです。
+        </p>
         <pre className="bg-gray-950 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm leading-relaxed mt-4">
           <code className="text-gray-300">{`// Electron: electron-builder の設定例（package.json抜粋）
 {

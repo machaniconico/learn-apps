@@ -112,15 +112,18 @@ function submit() {
         <pre className="bg-gray-950 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm leading-relaxed">
           <code className="text-gray-300">{`// Vueのreactive()が内部で行っていることの簡易再現
 function reactiveLike(target, onChange) {
+  const tracked = new Set(); // 読まれた（依存として記録された）プロパティ名
+
   return new Proxy(target, {
     get(obj, key) {
+      tracked.add(key); // 読まれたプロパティを依存として記録
       return obj[key];
     },
     set(obj, key, value) {
       const oldValue = obj[key];
       obj[key] = value;
-      if (oldValue !== value) {
-        onChange(key, value); // 変更を検知したら依存箇所を再実行
+      if (oldValue !== value && tracked.has(key)) {
+        onChange(key, value); // 依存として記録済みのプロパティの変更だけ通知
       }
       return true;
     },
@@ -131,7 +134,10 @@ const state = reactiveLike({ count: 0 }, (key, value) => {
   console.log(\`\${key} が \${value} に変わったので画面を再描画\`);
 });
 
-state.count++;
+console.log(\`現在のcount: \${state.count}\`); // getが呼ばれ、countが依存として記録される
+// 出力: 現在のcount: 0
+
+state.count++; // 読み取り→書き込み。依存済みなのでonChangeが呼ばれる
 // 出力: count が 1 に変わったので画面を再描画
 state.count++;
 // 出力: count が 2 に変わったので画面を再描画`}</code>
@@ -151,7 +157,7 @@ state.count++;
         </p>
         <pre className="bg-gray-950 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm leading-relaxed">
           <code className="text-gray-300">{`<script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, watchEffect } from "vue";
 
 const price = ref(1000);
 const quantity = ref(2);
@@ -165,7 +171,6 @@ watch(quantity, (newVal, oldVal) => {
 });
 
 // watchEffect: 参照している値の変化を自動追跡
-import { watchEffect } from "vue";
 watchEffect(() => {
   console.log(\`現在の合計: \${total.value}円\`);
 });
