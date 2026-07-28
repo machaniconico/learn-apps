@@ -283,6 +283,26 @@ const DESIGN_LESSONS: Lesson[] = [
   { id: "design-exercise", title: "設計パターン演習", description: "デザインパターンを適用したコード設計の実践問題", category: "design", order: 5 },
 ];
 
+// ── scikit-learn ──────────────────────────────────────────────────────────────
+const SKLEARN_LESSONS: Lesson[] = [
+  { id: "sklearn-intro", title: "scikit-learn入門", description: "Estimator APIとfit・predictの基本思想", category: "sklearn", order: 1 },
+  { id: "preprocessing", title: "データの前処理", description: "StandardScaler・LabelEncoder・train_test_splitの使い方", category: "sklearn", order: 2 },
+  { id: "classification", title: "分類", description: "ロジスティック回帰・決定木と確率予測", category: "sklearn", order: 3 },
+  { id: "regression", title: "回帰", description: "線形回帰とMAE・RMSE・R²による評価", category: "sklearn", order: 4 },
+  { id: "model-evaluation", title: "モデル評価", description: "交差検証・混同行列・precision/recall/F1", category: "sklearn", order: 5 },
+  { id: "sklearn-pipelines", title: "パイプライン", description: "Pipeline・ColumnTransformerで前処理とモデルを結合", category: "sklearn", order: 6 },
+];
+
+// ── PyTorch ───────────────────────────────────────────────────────────────────
+const PYTORCH_LESSONS: Lesson[] = [
+  { id: "pytorch-intro", title: "PyTorch入門", description: "テンソルの生成と演算、NumPyとの関係", category: "pytorch", order: 1 },
+  { id: "autograd", title: "自動微分（autograd）", description: "requires_grad・backward・勾配の考え方", category: "pytorch", order: 2 },
+  { id: "nn-module", title: "nn.Moduleとネットワーク定義", description: "nn.Module・nn.Linear・活性化関数でモデルを組み立てる", category: "pytorch", order: 3 },
+  { id: "training-loop", title: "学習ループ", description: "損失関数・オプティマイザ・学習ループの型", category: "pytorch", order: 4 },
+  { id: "datasets-dataloaders", title: "Dataset・DataLoader", description: "Dataset・DataLoaderによるバッチ処理", category: "pytorch", order: 5 },
+  { id: "pytorch-ecosystem", title: "PyTorchエコシステム", description: "torchvision・Hugging Face・scikit-learnとの使い分け", category: "pytorch", order: 6 },
+];
+
 // ── Category definitions ───────────────────────────────────────────────────────
 export const CATEGORIES: CategoryInfo[] = [
   { id: "basics", name: "Python基礎", path: "/learn/basics", color: "green", difficulty: "beginner", lessons: BASICS_LESSONS },
@@ -304,6 +324,8 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: "numpy", name: "NumPy", path: "/learn/numpy", color: "blue", difficulty: "intermediate", lessons: NUMPY_LESSONS },
   { id: "pandas", name: "Pandas", path: "/learn/pandas", color: "purple", difficulty: "intermediate", lessons: PANDAS_LESSONS },
   { id: "matplotlib", name: "Matplotlib", path: "/learn/matplotlib", color: "red", difficulty: "intermediate", lessons: MATPLOTLIB_LESSONS },
+  { id: "sklearn", name: "scikit-learn", path: "/learn/sklearn", color: "orange", difficulty: "intermediate", lessons: SKLEARN_LESSONS },
+  { id: "pytorch", name: "PyTorch", path: "/learn/pytorch", color: "red", difficulty: "advanced", lessons: PYTORCH_LESSONS },
   { id: "pytest", name: "テスト（pytest）", path: "/learn/pytest", color: "yellow", difficulty: "intermediate", lessons: PYTEST_LESSONS },
   { id: "debug", name: "デバッグ", path: "/learn/debug", color: "orange", difficulty: "intermediate", lessons: DEBUG_LESSONS },
   { id: "async", name: "非同期処理", path: "/learn/async", color: "violet", difficulty: "advanced", lessons: ASYNC_LESSONS },
@@ -379,6 +401,10 @@ export function getAllLessons(categoryId: string): Lesson[] {
       return PANDAS_LESSONS;
     case "matplotlib":
       return MATPLOTLIB_LESSONS;
+    case "sklearn":
+      return SKLEARN_LESSONS;
+    case "pytorch":
+      return PYTORCH_LESSONS;
     case "pytest":
       return PYTEST_LESSONS;
     case "debug":

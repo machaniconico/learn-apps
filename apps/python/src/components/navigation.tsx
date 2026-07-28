@@ -68,6 +68,13 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: "機械学習",
+    items: [
+      { href: "/learn/sklearn", label: "scikit-learn" },
+      { href: "/learn/pytorch", label: "PyTorch" },
+    ],
+  },
+  {
     label: "テスト・品質",
     items: [
       { href: "/learn/pytest", label: "テスト(pytest)" },
