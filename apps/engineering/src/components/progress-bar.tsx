@@ -13,7 +13,8 @@ export function ProgressBar({ categoryId, totalLessons, color = "emerald" }: Pro
   const [progress, setProgress] = useState(() =>
     typeof window !== "undefined" ? getCategoryCompletionCount(categoryId, totalLessons) : { completed: 0, total: totalLessons, percent: 0 }
   );
-  const [mounted] = useState(() => typeof window !== "undefined");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     // Re-check on storage changes (e.g., lesson completed on another tab)

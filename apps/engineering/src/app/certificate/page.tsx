@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CATEGORIES, getAllLessons } from "@/lib/lessons-data";
 import {
@@ -11,7 +11,8 @@ import {
 } from "@/lib/progress";
 
 export default function CertificatePage() {
-  const [mounted] = useState(() => typeof window !== "undefined");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   if (!mounted) {
     return (
@@ -22,9 +23,24 @@ export default function CertificatePage() {
   }
 
   const examResult = getFinalExamResult();
-  const passed = examResult !== null && examResult.score >= 80;
 
-  if (!passed) {
+  const categoriesWithCounts = CATEGORIES.map((cat) => ({
+    id: cat.id,
+    name: cat.name,
+    lessonCount: getAllLessons(cat.id).length,
+  }));
+
+  const overall = getOverallProgress(
+    categoriesWithCounts.map((c) => ({ id: c.id, lessonCount: c.lessonCount }))
+  );
+
+  const allComplete = overall.completedCategories === overall.totalCategories;
+
+  if (!allComplete || !examResult || examResult.score < 80) {
+    const missing: string[] = [];
+    if (!allComplete) missing.push("全レッスンの完了");
+    if (!examResult || examResult.score < 80) missing.push("最終試験の合格（80点以上）");
+
     return (
       <div className="max-w-3xl mx-auto px-4 py-10 text-center">
         <h1 className="text-3xl font-extrabold text-white mb-4">
@@ -32,14 +48,25 @@ export default function CertificatePage() {
         </h1>
         <div className="p-8 rounded-2xl bg-gray-900 border border-gray-800">
           <p className="text-gray-300 text-lg mb-6">
-            修了証明書を取得するには、最終試験に合格する必要があります（80点以上）。
+            修了証明書を取得するには、全レッスンの完了と最終試験の合格（80点以上）の両方が必要です。
           </p>
-          <Link
-            href="/final-exam"
-            className="inline-block px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
-          >
-            最終試験を受ける
-          </Link>
+          <p className="text-amber-400 font-medium mb-6">
+            不足している項目: {missing.join(" / ")}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              href="/dashboard"
+              className="inline-block px-6 py-3 rounded-lg bg-gray-700 hover:bg-gray-600 text-white font-medium transition-colors"
+            >
+              ダッシュボードに戻る
+            </Link>
+            <Link
+              href="/final-exam"
+              className="inline-block px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
+            >
+              最終試験を受ける
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -57,16 +84,6 @@ export default function CertificatePage() {
         month: "long",
         day: "numeric",
       });
-
-  const categoriesWithCounts = CATEGORIES.map((cat) => ({
-    id: cat.id,
-    name: cat.name,
-    lessonCount: getAllLessons(cat.id).length,
-  }));
-
-  const overall = getOverallProgress(
-    categoriesWithCounts.map((c) => ({ id: c.id, lessonCount: c.lessonCount }))
-  );
 
   const completedCategories = categoriesWithCounts.filter((cat) =>
     isCategoryComplete(cat.id, cat.lessonCount)

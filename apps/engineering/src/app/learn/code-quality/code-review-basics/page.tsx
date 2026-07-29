@@ -17,7 +17,7 @@ export default function CodeReviewBasicsLesson() {
       <section className="mb-10 p-6 rounded-xl bg-gray-900 border border-gray-800">
         <h2 className="text-xl font-bold text-white mb-3">コードレビューはなぜ必要なのか</h2>
         <p className="text-gray-300 leading-relaxed mb-4">
-          コードレビューとは、ある人が書いたコードの変更を、別の人が実装に着手する前・マージする前に確認するプロセスです。
+          コードレビューとは、ある人が書いたコードの変更を、別の人が実装した後・マージする前に確認するプロセスです。
           単なる「あら探し」ではなく、<strong className="text-blue-400">品質保証</strong>と
           <strong className="text-blue-400">知識共有</strong>を同時に実現する仕組みとして機能します。
         </p>
@@ -136,11 +136,11 @@ export default function CodeReviewBasicsLesson() {
             question: "コードレビューの目的として最も適切なものはどれか？",
             options: [
               "著者の実装スキルを採点し評価すること",
+              "マージまでの時間を意図的に長くすること",
               "品質保証と知識共有を通じてチーム全体の生産性を高めること",
               "レビュアーの好みのスタイルに全て統一すること",
-              "マージまでの時間を意図的に長くすること",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "コードレビューは個人採点ではなく、品質保証と知識共有を同時に実現するプロセスです。",
           },
           {
@@ -157,12 +157,12 @@ export default function CodeReviewBasicsLesson() {
           {
             question: "建設的なレビューコメントの特徴として適切なものはどれか？",
             options: [
+              "問題点だけを列挙し改善案には触れない",
+              "著者の過去のミスを引き合いに出す",
               "「これは間違っています」とだけ書く",
               "指摘の理由を添え、可能であれば代替案も提示する",
-              "著者の過去のミスを引き合いに出す",
-              "問題点だけを列挙し改善案には触れない",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "理由と代替案をセットで伝えることで、著者が納得して対応しやすくなります。",
           },
         ]}

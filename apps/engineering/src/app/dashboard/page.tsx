@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CATEGORIES, getAllLessons } from "@/lib/lessons-data";
 import {
@@ -32,8 +32,12 @@ function getColor(color: string) {
 }
 
 export default function DashboardPage() {
-  const [mounted] = useState(() => typeof window !== "undefined");
-  const [name, setName] = useState(() => typeof window !== "undefined" ? getUserName() : "");
+  const [mounted, setMounted] = useState(false);
+  const [name, setName] = useState("");
+  useEffect(() => {
+    setName(getUserName());
+    setMounted(true);
+  }, []);
 
   if (!mounted) {
     return (
@@ -52,7 +56,7 @@ export default function DashboardPage() {
   const examResult = getFinalExamResult();
   const allComplete = overall.completedCategories === overall.totalCategories;
   const examPassed = examResult !== null && examResult.score >= 80;
-  const showCertificate = allComplete || examPassed;
+  const showCertificate = allComplete && examPassed;
 
   const circumference = 2 * Math.PI * 54;
   const dashOffset = circumference - (overall.percent / 100) * circumference;

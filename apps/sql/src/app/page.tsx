@@ -104,6 +104,7 @@ const crossLinks = [
   { href: "https://kotlin-learn-app.pages.dev/", icon: "🟣", label: "Kotlin", hover: "hover:border-violet-500/50", hoverText: "group-hover:text-violet-400" },
   { href: "https://php-learn-app.pages.dev/", icon: "🐘", label: "PHP", hover: "hover:border-indigo-500/50", hoverText: "group-hover:text-indigo-400" },
   { href: "https://dart-learn-app.pages.dev/", icon: "🎯", label: "Dart", hover: "hover:border-teal-500/50", hoverText: "group-hover:text-teal-400" },
+  { href: "https://engineering-learn-app.pages.dev/", icon: "🛠️", label: "エンジニアリング", hover: "hover:border-emerald-500/50", hoverText: "group-hover:text-emerald-400" },
 ];
 
 export default function HomePage() {
@@ -265,8 +266,8 @@ export default function HomePage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-100 mb-2">他の言語も学ぼう</h2>
-            <p className="text-gray-400">同じシリーズの学習アプリで他の言語もマスターしよう</p>
+            <h2 className="text-2xl font-bold text-gray-100 mb-2">他のアプリでも学ぼう</h2>
+            <p className="text-gray-400">同じシリーズの学習アプリで他の分野もマスターしよう</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {crossLinks.map((link) => (

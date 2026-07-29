@@ -131,7 +131,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: "CAP定理",
     reading: "きゃっぷていり",
     category: "design",
-    shortDesc: "分散システムが同時に満たせない3特性を示す定理",
+    shortDesc: "分断時に一貫性(C)と可用性(A)のどちらを優先するかのトレードオフを示す定理",
     detail: "整合性(Consistency)・可用性(Availability)・分断耐性(Partition tolerance)の3つを、分散システムは同時にすべて満たすことはできないという定理です。実際にはネットワーク分断は避けられないため、CとAのどちらを優先するかの設計判断が求められます。",
   },
 
@@ -214,7 +214,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: "モック",
     reading: "もっく",
     category: "development",
-    shortDesc: "テスト対象が依存するものを置き換える偽物",
+    shortDesc: "呼び出しの記録・検証に使うテストダブル",
     detail: "外部APIやデータベースなど、テストを不安定・低速にする依存を置き換える代役です。呼び出されたかどうかの検証に重点を置く点で、値を返すことに重点を置くスタブと区別されます。",
   },
 

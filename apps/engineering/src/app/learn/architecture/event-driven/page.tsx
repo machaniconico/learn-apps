@@ -8,31 +8,31 @@ const quizQuestions: QuizQuestion[] = [
     question: "イベント駆動アーキテクチャの基本的な仕組みとして正しいものはどれか？",
     options: [
       "Publisherが特定のSubscriberを名指しで呼び出す",
-      "Publisherはイベントを発行するだけで、誰がどれだけ購読しているかを知らない。Subscriberが必要なイベントを購読して処理する",
       "Publisherとサブスクライバーは常に同一プロセス内で同期的に処理を行う",
       "イベント駆動アーキテクチャはメッセージを一切使わない",
+      "Publisherはイベントを発行するだけで、誰がどれだけ購読しているかを知らない。Subscriberが必要なイベントを購読して処理する",
     ],
-    answer: 1,
+    answer: 3,
     explanation: "Pub/Subの核心は、PublisherとSubscriberが互いの存在を知らずに済む疎結合な関係にあります。Publisherはイベントを発行するだけで、誰が購読しているかを意識しません。",
   },
   {
     question: "イベント駆動アーキテクチャを採用する際に必ず考慮すべき点はどれか？",
     options: [
-      "イベントは必ず発行した順序通りに、必ず1回だけ届くと仮定してよい",
       "処理が非同期・分散するため、イベントの重複配信や順序の乱れが起こりうることを前提に、冪等性のある処理や結果整合性の設計が必要になる",
-      "Pub/Subを使えばデータの整合性について何も考える必要がなくなる",
       "SubscriberはPublisherの実装の詳細を知っておく必要がある",
+      "Pub/Subを使えばデータの整合性について何も考える必要がなくなる",
+      "イベントは必ず発行した順序通りに、必ず1回だけ届くと仮定してよい",
     ],
-    answer: 1,
+    answer: 0,
     explanation: "多くのメッセージング基盤は「少なくとも1回(at-least-once)」の配信保証を採用しており、重複や順序の乱れが起こりえます。そのためSubscriber側で冪等な処理を設計する必要があります。",
   },
   {
     question: "イベント駆動アーキテクチャのデバッグが難しくなる理由として適切なものはどれか？",
     options: [
-      "処理がすべて1つの関数呼び出しスタック内で完結するため",
+      "同期処理よりコード量が必ず少なくなるため",
       "処理の流れが複数のサービス・非同期のイベント発行/購読に分散し、1つのリクエストの全体像を追うのに分散トレーシングなどの仕組みが必要になるため",
       "イベント駆動アーキテクチャではログを一切出力できないため",
-      "同期処理よりコード量が必ず少なくなるため",
+      "処理がすべて1つの関数呼び出しスタック内で完結するため",
     ],
     answer: 1,
     explanation: "同期呼び出しと違い、処理が複数のサービスに非同期でまたがるため、1つの操作がどのイベントを経てどこまで処理されたかを追跡する仕組み(相関ID・分散トレーシングなど)が別途必要になります。",
@@ -45,7 +45,7 @@ export default function EventDrivenLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-400 mb-4">
+        <span className="bg-purple-500/20 text-purple-400 text-xs font-semibold px-2 py-1 rounded">
           アーキテクチャ レッスン4
         </span>
         <h1 className="text-3xl font-extrabold text-white mb-2">イベント駆動アーキテクチャ</h1>

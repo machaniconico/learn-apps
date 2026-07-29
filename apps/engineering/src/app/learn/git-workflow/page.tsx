@@ -22,33 +22,33 @@ const quizQuestions: QuizQuestion[] = [
     question: "atomicなコミット（意味のある単位のコミット）の利点はどれか？",
     options: [
       "コミット数が減ってリポジトリの容量が節約できる",
-      "git bisectやrevertで、問題の原因や取り消し対象を1コミット単位で特定・操作しやすくなる",
       "コミットメッセージを書く手間がなくなる",
       "レビューを省略できるようになる",
+      "git bisectやrevertで、問題の原因や取り消し対象を1コミット単位で特定・操作しやすくなる",
     ],
-    answer: 1,
+    answer: 3,
     explanation: "1コミットが1つの論理的変更にまとまっていると、bisectでの原因特定やrevertでの取り消しがしやすくなります。",
   },
   {
     question: "小さなプルリクエストが推奨される理由はどれか？",
     options: [
-      "レビューにかかる時間が短くなり、フィードバックが具体的になりやすいため",
-      "GitHubの仕様上、大きなPRはエラーになるため",
       "小さいPRはCIをスキップできるため",
       "コミットメッセージを書かなくてよくなるため",
+      "GitHubの仕様上、大きなPRはエラーになるため",
+      "レビューにかかる時間が短くなり、フィードバックが具体的になりやすいため",
     ],
-    answer: 0,
+    answer: 3,
     explanation: "変更が大きいほどレビューが雑になりがちで、小さなPRはレビュー時間の短縮と具体的なフィードバックにつながります。",
   },
   {
     question: "マージコンフリクトが起きる根本的な仕組みとして正しいものはどれか？",
     options: [
-      "Gitがランダムにファイルを破損させるため",
       "同じファイルの同じ箇所を異なる変更が同時に修正しようとし、3-way mergeで自動統合できないため",
+      "Gitがランダムにファイルを破損させるため",
       "コミットメッセージが長すぎるため",
       "ブランチ名が重複しているため",
     ],
-    answer: 1,
+    answer: 0,
     explanation: "コンフリクトは、共通の祖先から分岐した2つの変更が同じ箇所を異なる内容に変更し、自動マージのアルゴリズムが統合先を判断できない場合に発生します。",
   },
   {
@@ -56,8 +56,8 @@ const quizQuestions: QuizQuestion[] = [
     options: [
       "バグを修正したとき",
       "後方互換性を壊す変更を行ったとき",
-      "後方互換性を保ったまま機能を追加したとき",
       "ドキュメントだけを修正したとき",
+      "後方互換性を保ったまま機能を追加したとき",
     ],
     answer: 1,
     explanation: "MAJORバージョンは後方互換性を壊す変更を行った際に上げます。MINORは互換性のある機能追加、PATCHはバグ修正に対応します。",
@@ -65,9 +65,9 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "git resetとgit revertの使い分けとして適切なものはどれか？",
     options: [
-      "どちらも常に同じ結果になるため使い分ける必要はない",
-      "公開済み（他の人がpull済み）の履歴を取り消す際は、履歴を書き換えないrevertを使う",
       "resetは常にリモートリポジトリにも安全に使える",
+      "公開済み（他の人がpull済み）の履歴を取り消す際は、履歴を書き換えないrevertを使う",
+      "どちらも常に同じ結果になるため使い分ける必要はない",
       "revertはローカルの未コミット変更を消すために使う",
     ],
     answer: 1,
@@ -76,23 +76,23 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "git reflogが役立つ場面として適切なものはどれか？",
     options: [
+      "CIのビルドログを確認する場面",
+      "コミットメッセージのスペルチェックをする場面",
       "リモートリポジトリのIssueを検索する場面",
       "誤ってresetやブランチ削除をしてしまった後、HEADの移動履歴から失ったコミットを見つけて復旧する場面",
-      "コミットメッセージのスペルチェックをする場面",
-      "CIのビルドログを確認する場面",
     ],
-    answer: 1,
+    answer: 3,
     explanation: "reflogはHEADやブランチ参照の移動履歴を記録しており、誤った操作で見えなくなったコミットを見つけて復旧する際に役立ちます。",
   },
   {
     question: "Draft PR（下書きプルリクエスト）を活用する目的として適切なものはどれか？",
     options: [
+      "CIのテストを実行させないようにするため",
       "レビューを完全にスキップしてマージするため",
       "実装途中でも早い段階で方向性の確認や進捗共有ができ、大きな手戻りを防ぐため",
-      "CIのテストを実行させないようにするため",
       "コミットメッセージを省略してよいことにするため",
     ],
-    answer: 1,
+    answer: 2,
     explanation: "Draft PRは実装途中の状態を早期に共有し、設計方針のフィードバックを得ることで、後になってからの大きな手戻りを防ぐために活用します。",
   },
 ];
@@ -114,11 +114,11 @@ export default function GitWorkflowCategoryPage() {
       </div>
 
       <div className="mb-8">
-        <ProgressBar categoryId="git-workflow" totalLessons={6} color="orange" />
+        <ProgressBar categoryId="git-workflow" totalLessons={lessons.length} color="orange" />
       </div>
 
       <section className="mb-12">
-        <h2 className="text-xl font-bold text-white mb-4">全6レッスン</h2>
+        <h2 className="text-xl font-bold text-white mb-4">全{lessons.length}レッスン</h2>
         <LessonList lessons={lessons} basePath="/learn/git-workflow" color="orange" />
       </section>
 

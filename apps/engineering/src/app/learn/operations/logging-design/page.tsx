@@ -9,7 +9,7 @@ export default function LoggingDesignLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 mb-4">運用・監視 レッスン2</span>
+        <span className="bg-red-500/20 text-red-400 text-xs font-semibold px-2 py-1 rounded">運用・監視 レッスン2</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">ログ設計</h1>
         <p className="text-gray-400">
           障害調査に役立つログレベル・構造化ログの設計と、ログを溜めすぎず活用するための工夫を学ぶ
@@ -140,17 +140,17 @@ rotate:
         questions={[
           {
             question: "「リトライは発生したが処理は継続できている」状態を記録するのに最も適したログレベルはどれか？",
-            options: ["error", "warn", "info", "debug"],
-            answer: 1,
+            options: ["warn", "info", "debug", "error"],
+            answer: 0,
             explanation: "処理は継続できるものの注意すべき予兆はwarnレベルが適切です。errorは処理が継続できない異常に使います。",
           },
           {
             question: "構造化ログの利点として最も適切なものはどれか？",
             options: [
-              "ログの出力量を必ず減らせる",
-              "機械的に検索・集計・フィルタリングしやすくなる",
-              "ログレベルの区別が不要になる",
               "本番環境でのログ出力が禁止される",
+              "機械的に検索・集計・フィルタリングしやすくなる",
+              "ログの出力量を必ず減らせる",
+              "ログレベルの区別が不要になる",
             ],
             answer: 1,
             explanation: "JSON形式などの構造化ログはフィールド単位での検索・集計が容易になり、ログ管理ツールとの連携もしやすくなります。",
@@ -159,11 +159,11 @@ rotate:
             question: "ログに関する扱いとして適切なものはどれか？",
             options: [
               "ユーザーのパスワードは調査のためにそのままログへ出力する",
+              "Correlation IDは個人情報なのでログに含めてはいけない",
               "機密情報はマスキングするか、存在の有無だけを記録し、保持期間やローテーションで肥大化も防ぐ",
               "ログは一度出力したら永久に全件保存し続けるべきである",
-              "Correlation IDは個人情報なのでログに含めてはいけない",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "パスワードなどの機密情報はマスキングし、ログはローテーションや保持期間の設定で肥大化を防ぎます。Correlation IDはリクエスト追跡用の識別子であり、個人情報ではありません。",
           },
         ]}

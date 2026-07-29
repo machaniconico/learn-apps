@@ -70,7 +70,7 @@ function processOrder(order) {
       let total = 0;
       for (const item of order.items) {
         if (item.category === "book") {
-          total += item.price * 0.92; // 書籍は8%軽減税率想定
+          total += item.price * 1.08; // 書籍は8%軽減税率想定
         } else {
           total += item.price * 1.1;
         }
@@ -144,27 +144,27 @@ function processOrder(order) {
             options: [
               "コンパイルエラーを引き起こす構文の誤り",
               "バグではないが設計上の問題を示唆する兆候",
-              "本番環境でのみ発生するランタイムエラー",
               "テストカバレッジの計測結果",
+              "本番環境でのみ発生するランタイムエラー",
             ],
             answer: 1,
             explanation: "コードスメルはそれ自体がバグではなく、設計改善の余地があることを示す兆候です。",
           },
           {
             question: "同じロジックが複数のファイルに存在し、修正時に一部を直し忘れやすい状態を指すスメルはどれか？",
-            options: ["Long Method", "Duplicated Code", "Large Class", "Dead Code"],
-            answer: 1,
+            options: ["Duplicated Code", "Large Class", "Dead Code", "Long Method"],
+            answer: 0,
             explanation: "重複コード(Duplicated Code)は、修正漏れによるバグの温床になりやすい代表的なスメルです。",
           },
           {
             question: "多くのコードスメルを解消する基本的なアプローチとして適切なものはどれか？",
             options: [
-              "コメントを大量に追加して説明を補う",
-              "責任ごとに関数・クラスを分割し、単一責任に近づける",
-              "変数名をすべて1文字に短縮する",
               "テストを削除して実装を単純化する",
+              "変数名をすべて1文字に短縮する",
+              "責任ごとに関数・クラスを分割し、単一責任に近づける",
+              "コメントを大量に追加して説明を補う",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "多くのコードスメルは責任が混在していることに起因するため、責任ごとに分割することが基本的な解消法です。",
           },
         ]}

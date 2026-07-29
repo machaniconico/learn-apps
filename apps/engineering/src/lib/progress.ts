@@ -1,6 +1,6 @@
 // Progress tracking using localStorage
 
-const STORAGE_KEY = "engineering-learn-progress";
+export const STORAGE_KEY = "engineering-learn-progress";
 
 export interface LessonProgress {
   completedAt: string; // ISO date
@@ -49,6 +49,14 @@ export function markLessonComplete(categoryId: string, lessonId: string, quizSco
 export function isLessonComplete(categoryId: string, lessonId: string): boolean {
   const progress = getProgress();
   return !!progress.categories[categoryId]?.lessons[lessonId];
+}
+
+export function unmarkLessonComplete(categoryId: string, lessonId: string) {
+  const progress = getProgress();
+  if (progress.categories[categoryId]?.lessons[lessonId]) {
+    delete progress.categories[categoryId].lessons[lessonId];
+    saveProgress(progress);
+  }
 }
 
 export function getLessonProgress(categoryId: string, lessonId: string): LessonProgress | null {

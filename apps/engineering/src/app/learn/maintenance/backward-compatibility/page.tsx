@@ -9,7 +9,7 @@ export default function BackwardCompatibilityLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 mb-4">保守 レッスン5</span>
+        <span className="bg-yellow-500/20 text-yellow-400 text-xs font-semibold px-2 py-1 rounded">保守 レッスン5</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">後方互換性</h1>
         <p className="text-gray-400">
           APIやデータ形式を変更する際に既存の利用者を壊さないための後方互換性の維持方法を学ぶ
@@ -124,10 +124,10 @@ Accept: application/vnd.example.v2+json`}</code>
           {
             question: "APIの変更のうち、後方互換性の観点で比較的安全とされるものはどれか？",
             options: [
-              "既存の必須フィールドを削除する",
-              "レスポンスに新しい任意のフィールドを追加する",
-              "既存フィールドのデータ型を変更する",
               "既存エンドポイントのURLパスを変更する",
+              "レスポンスに新しい任意のフィールドを追加する",
+              "既存の必須フィールドを削除する",
+              "既存フィールドのデータ型を変更する",
             ],
             answer: 1,
             explanation: "既存クライアントが認識しない新しい任意フィールドの追加は、既存の動作に影響を与えにくいため比較的安全な変更とされます。",
@@ -136,22 +136,22 @@ Accept: application/vnd.example.v2+json`}</code>
             question: "既存のAPIエンドポイントを廃止する際に適切な進め方はどれか？",
             options: [
               "利用者への告知なしに、次のデプロイで即座に削除する",
-              "非推奨であることを告知し、移行ガイドを提供した上で、十分な猶予期間を経てから廃止する",
               "廃止予定日は決めず、いつでも削除してよいことにする",
+              "非推奨であることを告知し、移行ガイドを提供した上で、十分な猶予期間を経てから廃止する",
               "外部公開APIも社内APIと同じ猶予期間で廃止すればよい",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "廃止は告知、移行ガイドの提供、利用状況のモニタリングを経て、十分な猶予期間の後に行うのが安全なプロセスです。外部公開APIほど長い猶予期間が必要になりがちです。",
           },
           {
             question: "URLパスによるAPIバージョニング(例: /api/v1/, /api/v2/)の利点として正しいものはどれか？",
             options: [
               "後方互換性を考慮しなくてよくなる",
-              "どのバージョンが呼ばれているかがログからも一目瞭然で分かりやすい",
               "リクエストヘッダーが一切不要になる",
               "旧バージョンを永久にサポートする必要がなくなる",
+              "どのバージョンが呼ばれているかがログからも一目瞭然で分かりやすい",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "URLパスにバージョンを含めることで、どのバージョンのAPIが呼ばれているかがログや通信内容から明確に分かるという利点があります。",
           },
         ]}

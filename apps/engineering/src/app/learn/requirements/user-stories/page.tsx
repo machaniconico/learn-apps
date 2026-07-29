@@ -64,7 +64,7 @@ So that 同じ商品を再注文する際に商品を探す手間を省きたい
           </div>
           <div className="p-3 rounded-lg bg-gray-800 border border-gray-700">
             <p className="text-white font-semibold text-sm">S - Small（小さい）</p>
-            <p className="text-gray-400 text-xs">1〜数スプリント以内に完了できる大きさに分割されている</p>
+            <p className="text-gray-400 text-xs">1イテレーション内に余裕をもって収まる大きさに分割されている</p>
           </div>
           <div className="p-3 rounded-lg bg-gray-800 border border-gray-700">
             <p className="text-white font-semibold text-sm">T - Testable（テスト可能である）</p>
@@ -84,18 +84,18 @@ So that 同じ商品を再注文する際に商品を探す手間を省きたい
           <code className="text-gray-300">{`ストーリー: 過去の注文履歴を確認したい
 
 受け入れ基準1:
-Given ログイン済みのユーザーが注文履歴ページを開いたとき
-When 過去に1件以上の注文がある場合
+Given ログイン済みのユーザーに過去1件以上の注文がある
+When 注文履歴ページを開く
 Then 注文日・商品名・金額が新しい順に一覧表示される
 
 受け入れ基準2:
-Given ログイン済みのユーザーが注文履歴ページを開いたとき
-When 過去の注文が0件の場合
+Given ログイン済みのユーザーで過去の注文が0件である
+When 注文履歴ページを開く
 Then 「注文履歴はありません」というメッセージが表示される
 
 受け入れ基準3:
-Given 未ログインのユーザーが注文履歴ページのURLに直接アクセスしたとき
-When ページが読み込まれる
+Given 未ログインのユーザーである
+When 注文履歴ページのURLに直接アクセスする
 Then ログインページにリダイレクトされる`}</code>
         </pre>
         <p className="text-gray-300 leading-relaxed mt-4">
@@ -149,21 +149,21 @@ Then ログインページにリダイレクトされる`}</code>
           {
             question: "ユーザーストーリーで「So that（なぜ）」を書く目的として最も適切なものはどれか？",
             options: [
+              "デザインの配色を決めるため",
               "文章の長さを揃えるため",
               "実装方法に迷った際に立ち返る、理由・価値を明確にしておくため",
               "見積もりポイントを自動計算するため",
-              "デザインの配色を決めるため",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "「So that」で示す理由が明確であれば、実装の詳細で判断に迷ったときにチームがその目的に立ち返って最適な選択をしやすくなります。",
           },
           {
             question: "INVEST原則の「T」が表すものはどれか？",
             options: [
-              "Timely（タイムリーである）",
-              "Testable（テスト可能である）",
-              "Trusted（信頼されている）",
               "Total（全体をカバーしている）",
+              "Testable（テスト可能である）",
+              "Timely（タイムリーである）",
+              "Trusted（信頼されている）",
             ],
             answer: 1,
             explanation: "INVESTの「T」はTestable（テスト可能である）を表し、完了を検証する方法が存在することを求めます。",
@@ -171,12 +171,12 @@ Then ログインページにリダイレクトされる`}</code>
           {
             question: "受け入れ基準に境界値・異常系のケースも含めるべき理由はどれか？",
             options: [
-              "正常系だけでは実装者が退屈するから",
               "データが0件の場合や未ログイン時など、考慮漏れやテストの抜けを防ぐため",
-              "受け入れ基準は多いほど見た目が良いから",
               "境界値のケースはINVEST原則には含まれないから省略してはいけないという規則があるから",
+              "受け入れ基準は多いほど見た目が良いから",
+              "正常系だけでは実装者が退屈するから",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "正常系のみの受け入れ基準では、データが0件の場合や未ログインの場合といった実務上よくあるケースの実装漏れ・テスト漏れが起きやすくなります。",
           },
         ]}

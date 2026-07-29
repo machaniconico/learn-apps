@@ -9,6 +9,8 @@ import { Search } from "@/components/search";
 const TOP_ITEMS = [
   { href: "/", label: "ホーム" },
   { href: "/dashboard", label: "ダッシュボード" },
+  { href: "/final-exam", label: "最終試験" },
+  { href: "/certificate", label: "修了証明書" },
 ];
 
 const NAV_GROUPS = [

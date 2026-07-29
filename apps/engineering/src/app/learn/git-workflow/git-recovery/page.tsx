@@ -99,6 +99,12 @@ git branch recovered-work a1b2c3d`}</code>
             reflogに記録が残っている限り、コミット自体が完全に消えることは基本的にありません。
             誤操作に気づいたら、慌てず新しい変更を加える前にreflogを確認しましょう。
           </p>
+          <p className="text-sm text-gray-300 mt-2">
+            ただしreflogには限界があります。reflogはローカルのリポジトリだけに記録され、pushやcloneでは共有されません。
+            また記録には期限があり、到達可能なコミットは既定で90日、到達不能になったコミットは既定で30日で
+            ガベージコレクションの対象になります。さらに、一度もコミットしていない変更(未コミットの作業内容やステージだけの変更)は
+            そもそもreflogに記録されないため、reflogでは救えません。
+          </p>
         </div>
       </section>
 
@@ -138,10 +144,10 @@ git push --force-with-lease origin feature/my-branch`}</code>
           {
             question: "すでに他の人がpull済みの公開済みコミットを安全に取り消す方法はどれか？",
             options: [
-              "git reset --hardで履歴自体を書き換える",
-              "git revertで打ち消しの新しいコミットを追加する",
-              "該当のコミットをリモートリポジトリから直接削除する",
               "何もせず放置する",
+              "git revertで打ち消しの新しいコミットを追加する",
+              "git reset --hardで履歴自体を書き換える",
+              "該当のコミットをリモートリポジトリから直接削除する",
             ],
             answer: 1,
             explanation: "revertは履歴を書き換えず、変更内容を打ち消す新しいコミットを追加するため、共有済みの履歴に対して安全に使えます。",
@@ -149,23 +155,23 @@ git push --force-with-lease origin feature/my-branch`}</code>
           {
             question: "誤ってgit reset --hardを実行し、必要なコミットを消してしまった場合に有効な手段はどれか？",
             options: [
+              "リポジトリを削除して再クローンする",
+              "git commit --amendを実行する",
               "諦めて最初から作業をやり直す",
               "git reflogでHEADの移動履歴を確認し、失われたコミットを指すブランチを作って復旧する",
-              "git commit --amendを実行する",
-              "リポジトリを削除して再クローンする",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "reflogにはHEADの移動履歴が残っているため、そこから失われたコミットのハッシュを見つけて復旧できます。",
           },
           {
             question: "共有ブランチへのforce-pushで--force-with-leaseを使う利点はどれか？",
             options: [
-              "pushの速度が向上する",
               "自分が把握しているリモートの状態から他の人が変更を加えていた場合にpushを中断し、他人の作業の上書き事故を防げる",
+              "pushの速度が向上する",
               "コミットメッセージを自動生成できる",
               "コンフリクトが二度と発生しなくなる",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "--force-with-leaseは、リモートの状態が自分の想定と異なる（＝他の人が変更を加えた）場合にpushを拒否するため、通常のforceより安全です。",
           },
         ]}

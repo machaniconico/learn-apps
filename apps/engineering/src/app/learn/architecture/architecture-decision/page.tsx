@@ -7,9 +7,9 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "ADR(Architecture Decision Record)を書く主な目的として適切なものはどれか？",
     options: [
-      "決定した人の評価を上げるため",
-      "重要な設計判断について、背景・決定内容・その結果生じる影響を記録し、後から振り返れるようにするため",
       "コードレビューを省略できるようにするため",
+      "重要な設計判断について、背景・決定内容・その結果生じる影響を記録し、後から振り返れるようにするため",
+      "決定した人の評価を上げるため",
       "議事録の代わりにすべての会話を逐語で残すため",
     ],
     answer: 1,
@@ -18,23 +18,23 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "ADRの基本的な構成要素として適切な組み合わせはどれか？",
     options: [
-      "Context(背景) / Decision(決定内容) / Consequences(結果として生じる影響)",
       "予算 / 締切 / 担当者の氏名のみ",
       "決定に反対した人の名前のみ",
       "使用したエディタの種類のみ",
+      "Context(背景) / Decision(決定内容) / Consequences(結果として生じる影響)",
     ],
-    answer: 0,
+    answer: 3,
     explanation: "一般的なADRテンプレートは、なぜ検討したか(Context)、何を決めたか(Decision)、その結果何が起きるか(Consequences、良い面・悪い面双方)から構成されます。",
   },
   {
     question: "ADRを書くタイミングとして適切なものはどれか？",
     options: [
-      "プロジェクトが完全に終了してから、まとめて過去の全決定を書く",
-      "アーキテクチャに影響する重要な決定(採用技術の変更、サービス分割など)を行った際、その都度記録する",
       "誰かに指摘された場合のみ、事後的に取り繕うために書く",
       "ADRは一度書いたら二度と見返さないので、内容は重要ではない",
+      "アーキテクチャに影響する重要な決定(採用技術の変更、サービス分割など)を行った際、その都度記録する",
+      "プロジェクトが完全に終了してから、まとめて過去の全決定を書く",
     ],
-    answer: 1,
+    answer: 2,
     explanation: "ADRは決定した時点、あるいはそれに近いタイミングで書くことで、当時の文脈(なぜその選択肢を採らなかったか等)を正確に残せます。",
   },
 ];
@@ -45,7 +45,7 @@ export default function ArchitectureDecisionLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-400 mb-4">
+        <span className="bg-purple-500/20 text-purple-400 text-xs font-semibold px-2 py-1 rounded">
           アーキテクチャ レッスン6
         </span>
         <h1 className="text-3xl font-extrabold text-white mb-2">アーキテクチャ決定とADR</h1>

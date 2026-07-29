@@ -255,8 +255,8 @@ export default function HomePage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-100 mb-2">他の言語も学ぼう</h2>
-            <p className="text-gray-400">同じシリーズの学習アプリで他の言語もマスターしよう</p>
+            <h2 className="text-2xl font-bold text-gray-100 mb-2">他のアプリでも学ぼう</h2>
+            <p className="text-gray-400">同じシリーズの学習アプリで他の分野もマスターしよう</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
             <a href="https://code-study-7bg.pages.dev/" className="group block bg-gray-900 border border-gray-800 hover:border-teal-500/50 rounded-xl p-5 text-center transition-colors">
@@ -303,9 +303,13 @@ export default function HomePage() {
               <span className="text-3xl mb-2 block">🐘</span>
               <span className="text-sm font-semibold text-gray-200 group-hover:text-indigo-400 transition-colors">PHP</span>
             </a>
-            <a href="https://sql-learn-app.pages.dev/" className="group block bg-gray-900 border border-gray-800 hover:border-indigo-500/50 rounded-xl p-5 text-center transition-colors">
-              <span className="text-3xl mb-2 block">🗃️</span>
-              <span className="text-sm font-semibold text-gray-200 group-hover:text-indigo-400 transition-colors">SQL</span>
+            <a href="https://sql-learn-app.pages.dev/" className="group block bg-gray-900 border border-gray-800 hover:border-sky-500/50 rounded-xl p-5 text-center transition-colors">
+              <span className="text-3xl mb-2 block">🗄️</span>
+              <span className="text-sm font-semibold text-gray-200 group-hover:text-sky-400 transition-colors">SQL</span>
+            </a>
+            <a href="https://engineering-learn-app.pages.dev/" className="group block bg-gray-900 border border-gray-800 hover:border-emerald-500/50 rounded-xl p-5 text-center transition-colors">
+              <span className="text-3xl mb-2 block">🛠️</span>
+              <span className="text-sm font-semibold text-gray-200 group-hover:text-emerald-400 transition-colors">エンジニアリング</span>
             </a>
           </div>
         </div>

@@ -9,7 +9,7 @@ export default function MonitoringAlertingLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 mb-4">運用・監視 レッスン3</span>
+        <span className="bg-red-500/20 text-red-400 text-xs font-semibold px-2 py-1 rounded">運用・監視 レッスン3</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">モニタリングとアラート設計</h1>
         <p className="text-gray-400">
           システムの異常を検知するモニタリング指標の選び方と、無駄なアラートを減らす設計のコツを学ぶ
@@ -113,9 +113,9 @@ alert: HighErrorRate
           {
             question: "アラート設計の基本原則として正しいものはどれか？",
             options: [
-              "考えられる原因の数だけ個別にアラートを用意する",
-              "ユーザーに影響する症状に対してアラートを張り、原因の指標はダッシュボードで確認する",
               "アラートは多いほど安全なので上限を設けない",
+              "ユーザーに影響する症状に対してアラートを張り、原因の指標はダッシュボードで確認する",
+              "考えられる原因の数だけ個別にアラートを用意する",
               "アラートはすべて最優先(即時対応)として扱う",
             ],
             answer: 1,
@@ -123,19 +123,19 @@ alert: HighErrorRate
           },
           {
             question: "4つのゴールデンシグナルに含まれないものはどれか？",
-            options: ["レイテンシ", "トラフィック", "コードのコメント率", "飽和度"],
+            options: ["飽和度", "トラフィック", "コードのコメント率", "レイテンシ"],
             answer: 2,
             explanation: "4つのゴールデンシグナルはレイテンシ・トラフィック・エラー・飽和度です。コードのコメント率はシステムの稼働状態を示す指標ではありません。",
           },
           {
             question: "アラート疲れを防ぐための工夫として適切なものはどれか？",
             options: [
-              "一瞬の跳ね上がりでも即座に通知し、継続時間は考慮しない",
               "一定時間継続した異常だけを通知し、重複するアラートはまとめる",
-              "重要度の区別をなくし、すべて同じ通知経路にする",
               "発火したアラートは棚卸しせず放置する",
+              "一瞬の跳ね上がりでも即座に通知し、継続時間は考慮しない",
+              "重要度の区別をなくし、すべて同じ通知経路にする",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "継続時間の考慮や重複排除・重要度分けによって不要な通知を減らすことが、アラート疲れを防ぎ本当に重要な異常を見逃さないために重要です。",
           },
         ]}

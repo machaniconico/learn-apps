@@ -9,7 +9,7 @@ export default function DependencyManagementLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 mb-4">保守 レッスン2</span>
+        <span className="bg-yellow-500/20 text-yellow-400 text-xs font-semibold px-2 py-1 rounded">保守 レッスン2</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">依存関係の更新</h1>
         <p className="text-gray-400">
           ライブラリのバージョンアップを安全に行うための依存関係管理の方針と自動化の手法を学ぶ
@@ -107,30 +107,30 @@ groups:
         questions={[
           {
             question: "セマンティックバージョニングで、後方互換性のない変更を含むのはどの部分の更新か？",
-            options: ["PATCH", "MINOR", "MAJOR", "どの部分でも変わらない"],
-            answer: 2,
+            options: ["PATCH", "MAJOR", "どの部分でも変わらない", "MINOR"],
+            answer: 1,
             explanation: "MAJORバージョンの更新は後方互換性のない変更を含むことを示す慣習です。MINORは後方互換性のある機能追加、PATCHはバグ修正を表します。",
           },
           {
             question: "ロックファイル(package-lock.jsonなど)の役割として正しいものはどれか？",
             options: [
               "ソースコードのライセンスを記録するファイル",
+              "本番環境のシークレット情報を暗号化して保存するファイル",
               "実際にインストールされる依存関係の正確なバージョンを固定し、環境間での再現性を保つ",
               "テストの実行結果を記録するファイル",
-              "本番環境のシークレット情報を暗号化して保存するファイル",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "ロックファイルは依存関係の正確なバージョンを固定し、開発環境やCI・本番環境で同じ依存関係が再現されるようにする役割を持ちます。",
           },
           {
             question: "依存関係の更新を検出しプルリクエストを自動作成するツールを導入した場合でも、必要な作業はどれか？",
             options: [
-              "何もしなくてよく、すべて自動でマージされる",
-              "作成されたプルリクエストの差分レビューとCIでのテスト結果の確認",
               "手動でのバージョン確認作業のみ行い、テストは不要",
+              "何もしなくてよく、すべて自動でマージされる",
               "ロックファイルを毎回手作業で書き換える",
+              "作成されたプルリクエストの差分レビューとCIでのテスト結果の確認",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "自動化ツールは新バージョンの検出とPR作成を担いますが、実際の安全性確認は差分レビューとCIでのテストによって人間・仕組みが担う必要があります。",
           },
         ]}

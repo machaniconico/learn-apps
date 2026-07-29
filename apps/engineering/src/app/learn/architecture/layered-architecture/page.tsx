@@ -7,34 +7,34 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "レイヤードアーキテクチャで「上位層は下位層に依存し、下位層は上位層を知らない」というルールを破っている状態はどれか？",
     options: [
-      "Application層がDomain層のクラスを呼び出している",
-      "Infrastructure層のリポジトリ実装が、Presentation層のコントローラークラスを直接importして使っている",
-      "Presentation層がApplication層のユースケースを呼び出している",
       "Domain層が外部のライブラリに一切依存していない",
+      "Presentation層がApplication層のユースケースを呼び出している",
+      "Infrastructure層のリポジトリ実装が、Presentation層のコントローラークラスを直接importして使っている",
+      "Application層がDomain層のクラスを呼び出している",
     ],
-    answer: 1,
+    answer: 2,
     explanation: "最下層であるInfrastructure層が最上層のPresentation層に依存するのは、レイヤードアーキテクチャの依存方向のルールに反する典型例です。下位層は上位層の存在を知るべきではありません。",
   },
   {
     question: "レイヤードアーキテクチャのデメリットとして適切なものはどれか？",
     options: [
-      "層を分けることで責任の所在が一切わからなくなる",
       "単純な処理でも各層を経由する分、コードの記述量や呼び出しのオーバーヘッドが増えることがある",
-      "テストが一切書けなくなる",
       "複数人でのチーム開発ができなくなる",
+      "層を分けることで責任の所在が一切わからなくなる",
+      "テストが一切書けなくなる",
     ],
-    answer: 1,
+    answer: 0,
     explanation: "層を分けることで見通しは良くなりますが、小さな処理でも各層のクラス・インターフェースを経由する分、記述量や呼び出しの段数が増えるというコストがあります。",
   },
   {
     question: "小規模なプロジェクトで4層すべてを厳密に分離することについて、適切な考え方はどれか？",
     options: [
-      "規模に関わらず常に4層を厳密に分離すべきであり、例外は許されない",
-      "プロジェクトの規模や複雑さに見合わない過剰な分割は、かえって開発速度を落とすことがあるため、必要な粒度を見極めるべき",
       "レイヤードアーキテクチャは大規模プロジェクトでは絶対に使うべきではない",
       "層を分けるかどうかはコードの見た目の問題であり、保守性には影響しない",
+      "規模に関わらず常に4層を厳密に分離すべきであり、例外は許されない",
+      "プロジェクトの規模や複雑さに見合わない過剰な分割は、かえって開発速度を落とすことがあるため、必要な粒度を見極めるべき",
     ],
-    answer: 1,
+    answer: 3,
     explanation: "アーキテクチャは規模に応じたトレードオフです。小規模なプロジェクトで過度に層を分割すると、間接参照が増えるだけで恩恵が薄いことがあります。",
   },
 ];
@@ -45,7 +45,7 @@ export default function LayeredArchitectureLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-400 mb-4">
+        <span className="bg-purple-500/20 text-purple-400 text-xs font-semibold px-2 py-1 rounded">
           アーキテクチャ レッスン1
         </span>
         <h1 className="text-3xl font-extrabold text-white mb-2">レイヤードアーキテクチャ</h1>

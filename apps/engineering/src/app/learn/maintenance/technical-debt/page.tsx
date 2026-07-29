@@ -9,7 +9,7 @@ export default function TechnicalDebtLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 mb-4">保守 レッスン1</span>
+        <span className="bg-yellow-500/20 text-yellow-400 text-xs font-semibold px-2 py-1 rounded">保守 レッスン1</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">技術的負債との付き合い方</h1>
         <p className="text-gray-400">
           短期的な近道が将来のコストになる技術的負債の性質と、返済の優先順位をつける考え方を学ぶ
@@ -36,7 +36,21 @@ export default function TechnicalDebtLesson() {
             </p>
           </div>
           <div className="p-4 rounded-lg bg-gray-800 border border-gray-700">
-            <h3 className="font-semibold text-yellow-400 mb-1">無謀で無意識な負債</h3>
+            <h3 className="font-semibold text-yellow-400 mb-1">無謀・意図的な負債</h3>
+            <p className="text-sm text-gray-400">
+              「設計を考えている時間はない、とにかく今は動かす」とリスクを承知の上で近道を選ぶ。
+              その場では速く見えても、後で必ず利子として跳ね返ってくる。
+            </p>
+          </div>
+          <div className="p-4 rounded-lg bg-gray-800 border border-gray-700">
+            <h3 className="font-semibold text-yellow-400 mb-1">思慮深く・無意識の負債</h3>
+            <p className="text-sm text-gray-400">
+              実装を終えて初めて「本当はこう設計すべきだった」と分かる負債。
+              設計時点では最善だと思えた判断が、経験の蓄積によって後から見直される。
+            </p>
+          </div>
+          <div className="p-4 rounded-lg bg-gray-800 border border-gray-700">
+            <h3 className="font-semibold text-yellow-400 mb-1">無謀・無意識な負債</h3>
             <p className="text-sm text-gray-400">
               設計を知らない、あるいは考慮せずに書かれたコードによって、後から気づく負債。
               コードレビューや設計知識の共有で減らしていくべきもの。
@@ -116,21 +130,21 @@ export default function TechnicalDebtLesson() {
           {
             question: "技術的負債における「利子」が意味するものとして正しいものはどれか？",
             options: [
-              "金融機関に実際に支払う金銭的な費用",
-              "負債を放置した結果、その部分に手を入れるたびに積み重なっていく理解・修正のコスト",
-              "テストにかかる実行時間",
               "契約上のペナルティ金額",
+              "金融機関に実際に支払う金銭的な費用",
+              "テストにかかる実行時間",
+              "負債を放置した結果、その部分に手を入れるたびに積み重なっていく理解・修正のコスト",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "利子は、負債を放置することでその周辺の変更コストが徐々に(複利的に)増えていくことをたとえたものです。",
           },
           {
             question: "技術的負債への現実的な向き合い方として適切なものはどれか？",
             options: [
-              "すべての負債を一度に解消するまで新機能開発を停止する",
-              "変更頻度や影響度が高い負債から優先順位をつけ、開発と並行して継続的に返済する",
               "負債は記録せず、気づいた人が個別に判断すればよい",
+              "変更頻度や影響度が高い負債から優先順位をつけ、開発と並行して継続的に返済する",
               "負債は放置しても自然に消えるので対応不要",
+              "すべての負債を一度に解消するまで新機能開発を停止する",
             ],
             answer: 1,
             explanation: "負債をゼロにすることを目指すのではなく、影響度や頻度に基づいて優先順位をつけ、開発と並行して戦略的に返済していくのが現実的なアプローチです。",
@@ -138,12 +152,12 @@ export default function TechnicalDebtLesson() {
           {
             question: "意図的で思慮深い技術的負債を選ぶ際に重要なことは何か？",
             options: [
-              "誰にも知らせず個人の判断だけで進める",
               "チームで合意し、後で返済する計画を残しておく",
-              "二度と見直さないと決めて進める",
               "負債という言葉を使わずに済ませる",
+              "二度と見直さないと決めて進める",
+              "誰にも知らせず個人の判断だけで進める",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "意図的な負債は、チームでの合意と「後で見直す」という返済計画を残しておくことで、無意識の負債と違い将来コントロールしやすくなります。",
           },
         ]}

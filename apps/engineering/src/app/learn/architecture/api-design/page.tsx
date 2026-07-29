@@ -7,9 +7,9 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "RESTの設計原則として適切なものはどれか？",
     options: [
-      "URLは常に動詞(例: /getUser)で表現し、HTTPメソッドは意味を持たない",
-      "URLはリソース(名詞)を表し、操作の種類はGET/POST/PUT/DELETEなどのHTTPメソッドで表現する",
       "すべてのAPIはGETメソッドだけで実装すべきである",
+      "URLはリソース(名詞)を表し、操作の種類はGET/POST/PUT/DELETEなどのHTTPメソッドで表現する",
+      "URLは常に動詞(例: /getUser)で表現し、HTTPメソッドは意味を持たない",
       "ステータスコードは常に200を返せばよい",
     ],
     answer: 1,
@@ -18,23 +18,23 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "GraphQLがRESTに対して持つ特徴として適切なものはどれか？",
     options: [
-      "クライアントが必要なフィールドだけを1回のリクエストで指定して取得でき、オーバーフェッチ/アンダーフェッチを減らしやすい",
       "GraphQLはHTTP以外のプロトコルでしか通信できない",
       "GraphQLを使うとキャッシュや権限設計を一切考えなくてよくなる",
       "GraphQLは常にRESTより実装・運用が簡単である",
+      "クライアントが必要なフィールドだけを1回のリクエストで指定して取得でき、オーバーフェッチ/アンダーフェッチを減らしやすい",
     ],
-    answer: 0,
+    answer: 3,
     explanation: "GraphQLはクライアントがクエリで必要なフィールドを指定できるため、REST特有の「余分なデータまで返ってくる(オーバーフェッチ)」「複数回リクエストが必要(アンダーフェッチ)」という課題を軽減できます。一方でキャッシュ設計や権限制御は別の複雑さを伴います。",
   },
   {
     question: "APIのバージョニングを行う目的として最も適切なものはどれか？",
     options: [
-      "既存のクライアントを壊さずに、互換性のない変更を段階的に導入できるようにするため",
-      "APIのレスポンス速度を意図的に遅くするため",
       "ドキュメントを書かなくて済むようにするため",
+      "APIのレスポンス速度を意図的に遅くするため",
+      "既存のクライアントを壊さずに、互換性のない変更を段階的に導入できるようにするため",
       "エラーレスポンスの形式を統一しなくてよくするため",
     ],
-    answer: 0,
+    answer: 2,
     explanation: "バージョニングは、既存クライアントの動作を保証したまま、互換性のない変更を新しいバージョンとして提供するための仕組みです。",
   },
 ];
@@ -45,7 +45,7 @@ export default function ApiDesignLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-400 mb-4">
+        <span className="bg-purple-500/20 text-purple-400 text-xs font-semibold px-2 py-1 rounded">
           アーキテクチャ レッスン5
         </span>
         <h1 className="text-3xl font-extrabold text-white mb-2">API設計</h1>

@@ -7,34 +7,34 @@ const quizQuestions: QuizQuestion[] = [
   {
     question: "メッセージキューを導入する主な目的として適切なものはどれか？",
     options: [
-      "処理を呼び出し元(Producer)と実行先(Consumer)の間で疎結合にし、急激な負荷変動をキューがバッファとして吸収できるようにするため",
+      "Producer側の処理速度を意図的に遅くするため",
       "すべての処理を必ず同期的に実行させるため",
       "メッセージキューを使うとデータの永続化が一切不要になるため",
-      "Producer側の処理速度を意図的に遅くするため",
+      "処理を呼び出し元(Producer)と実行先(Consumer)の間で疎結合にし、急激な負荷変動をキューがバッファとして吸収できるようにするため",
     ],
-    answer: 0,
+    answer: 3,
     explanation: "メッセージキューはProducerとConsumerの間にキューというバッファを挟むことで、両者を疎結合にし、リクエストの急増があってもキューに溜めて順次処理することができます。",
   },
   {
     question: "「at-least-once(少なくとも1回)」の配信保証を採用するメッセージキューを使う際、Consumer側で考慮すべきことはどれか？",
     options: [
-      "同じメッセージが複数回届いても結果が変わらない「冪等性」を持たせた処理にする必要がある",
       "メッセージは絶対に重複しないと仮定してよい",
+      "同じメッセージが複数回届いても結果が変わらない「冪等性」を持たせた処理にする必要がある",
       "配信保証の種類によらず、Consumer側は何も考慮しなくてよい",
       "at-least-onceでは、メッセージが失われることは絶対にない代わりに重複は起こらない",
     ],
-    answer: 0,
+    answer: 1,
     explanation: "at-least-onceは「最低1回は届くが、重複して届く可能性がある」保証です。そのため同じメッセージを複数回処理しても結果が変わらない冪等な処理を設計する必要があります。",
   },
   {
     question: "デッドレターキュー(Dead Letter Queue)の役割として適切なものはどれか？",
     options: [
+      "Producerが送信する前のメッセージを一時的に保存するだけの場所",
       "正常に処理が完了したメッセージだけを保存する場所",
       "何度リトライしても処理に失敗し続けるメッセージを退避させ、後で調査・再処理できるようにする場所",
       "デッドレターキューはメッセージキュー全体を停止させるための仕組みである",
-      "Producerが送信する前のメッセージを一時的に保存するだけの場所",
     ],
-    answer: 1,
+    answer: 2,
     explanation: "デッドレターキューは、リトライ上限を超えても処理に失敗し続けるメッセージを隔離する仕組みで、失敗の原因調査や手動での再処理を可能にします。",
   },
 ];
@@ -45,7 +45,7 @@ export default function MessageQueuesLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-400 mb-4">
+        <span className="bg-cyan-500/20 text-cyan-400 text-xs font-semibold px-2 py-1 rounded">
           システムデザイン レッスン5
         </span>
         <h1 className="text-3xl font-extrabold text-white mb-2">メッセージキューと非同期処理</h1>

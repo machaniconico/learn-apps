@@ -9,7 +9,7 @@ export default function DatabaseMigrationLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 mb-4">保守 レッスン4</span>
+        <span className="bg-yellow-500/20 text-yellow-400 text-xs font-semibold px-2 py-1 rounded">保守 レッスン4</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">データベースマイグレーション</h1>
         <p className="text-gray-400">
           スキーマ変更を安全に本番へ適用するマイグレーションの手順と、ダウンタイムを避ける工夫を学ぶ
@@ -54,6 +54,9 @@ ALTER TABLE users DROP COLUMN last_login_at;`}</code>
 
 3. アプリケーションの切り替え
    -- 読み取りをfull_nameに切り替え、デプロイして問題ないことを確認する
+
+3.5. 書き込みの切り替え
+   -- 書き込みをfull_nameのみに変更してデプロイし、nameへの書き込みが完全に無くなったことを確認する
 
 4. contract(縮小)
    ALTER TABLE users DROP COLUMN name;
@@ -124,32 +127,32 @@ while (残りの対象行がある) {
           {
             question: "expand-contractパターンの目的として正しいものはどれか？",
             options: [
-              "常にテーブル全体をロックして安全性を高める",
               "新旧のスキーマが一時的に共存できる期間を作り、アプリケーションを段階的に移行してダウンタイムを避ける",
-              "マイグレーションファイルを使わずに手作業でSQLを実行する",
+              "常にテーブル全体をロックして安全性を高める",
               "ロールバック手順を用意しなくてよいようにする",
+              "マイグレーションファイルを使わずに手作業でSQLを実行する",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "expand-contractパターンは、新旧の構造を一時的に共存させ、アプリケーションの移行を段階的に行うことで無停止でのスキーマ変更を可能にします。",
           },
           {
             question: "マイグレーションのロールバックに関する注意点として正しいものはどれか？",
             options: [
+              "ロールバックは本番環境でのみ検証すればよい",
+              "ロールバック手順は不要なので用意しなくてよい",
               "どんな変更も同じコストで完全に元に戻せる",
               "カラムの削除など、データが失われる変更は単純には戻せないため慎重なタイミングで行う",
-              "ロールバック手順は不要なので用意しなくてよい",
-              "ロールバックは本番環境でのみ検証すればよい",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "カラムの追加は比較的戻しやすい一方、削除によってデータが失われる変更は単純な取り消しができません。十分な確認期間を置いてから実行することが重要です。",
           },
           {
             question: "大規模なテーブルに対して一括UPDATEを実行する際に避けたい問題はどれか？",
             options: [
-              "クエリの実行結果がキャッシュされること",
-              "長時間のロックが発生し、他の処理に影響を与えること",
-              "マイグレーションファイルのファイルサイズが大きくなること",
               "インデックスが自動的に再構築されること",
+              "長時間のロックが発生し、他の処理に影響を与えること",
+              "クエリの実行結果がキャッシュされること",
+              "マイグレーションファイルのファイルサイズが大きくなること",
             ],
             answer: 1,
             explanation: "大規模テーブルへの一括更新は長時間のロックを引き起こしやすく、他のクエリやアプリケーションに悪影響を与えます。バッチ分割などで緩和します。",

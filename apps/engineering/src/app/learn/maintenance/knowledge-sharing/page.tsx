@@ -9,7 +9,7 @@ export default function KnowledgeSharingLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 mb-4">保守 レッスン6</span>
+        <span className="bg-yellow-500/20 text-yellow-400 text-xs font-semibold px-2 py-1 rounded">保守 レッスン6</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">ナレッジ共有と属人化解消</h1>
         <p className="text-gray-400">
           特定の人しか分からない状態(属人化)を防ぎ、チーム全体で知識を共有する仕組みづくりを学ぶ
@@ -101,21 +101,21 @@ export default function KnowledgeSharingLesson() {
           {
             question: "「バス係数(Bus Factor)」が表すものとして正しいものはどれか？",
             options: [
-              "チームの平均通勤時間",
               "何人のメンバーが同時にいなくなったらプロジェクトが立ち行かなくなるかを表す数値",
+              "チームの平均通勤時間",
               "テストカバレッジの割合",
               "コードレビューにかかる平均時間",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "バス係数は、属人化の度合いを表す指標で、少人数が抜けただけでプロジェクトが停滞するリスクを示します。この数値を高めることが属人化解消の目標です。",
           },
           {
             question: "Runbookやドキュメントの運用として適切なものはどれか？",
             options: [
-              "一度書いたら更新せず、初版のまま参照し続ける",
-              "手順や仕組みが変わった際は、コードと同様にレビューを通してドキュメントも更新する",
               "ドキュメントは属人化を助長するので作成しない方がよい",
+              "手順や仕組みが変わった際は、コードと同様にレビューを通してドキュメントも更新する",
               "ドキュメントは新入社員以外は読む必要がない",
+              "一度書いたら更新せず、初版のまま参照し続ける",
             ],
             answer: 1,
             explanation: "ドキュメントは書いて終わりではなく、実態と乖離しないよう継続的に更新する運用を定着させることが重要です。",
@@ -124,11 +124,11 @@ export default function KnowledgeSharingLesson() {
             question: "属人化を防ぐための日々の開発プロセスの工夫として適切なものはどれか？",
             options: [
               "担当領域を固定し、決して変更しない",
-              "ペアプログラミングやモブプログラミング、定期的なローテーションで知識を複数人に広げる",
-              "コードレビューでは実装意図のコメントを残さない",
               "オンコール担当は常に同じ1人に固定する",
+              "コードレビューでは実装意図のコメントを残さない",
+              "ペアプログラミングやモブプログラミング、定期的なローテーションで知識を複数人に広げる",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "ペアプロ・モブプロ・ローテーション・輪番制のオンコールなどにより、特定の人だけに知識や役割が偏らないようにすることが属人化の解消につながります。",
           },
         ]}

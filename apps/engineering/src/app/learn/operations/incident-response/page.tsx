@@ -9,7 +9,7 @@ export default function IncidentResponseLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 mb-4">運用・監視 レッスン5</span>
+        <span className="bg-red-500/20 text-red-400 text-xs font-semibold px-2 py-1 rounded">運用・監視 レッスン5</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">インシデント対応</h1>
         <p className="text-gray-400">
           障害発生時の検知・初動対応・エスカレーションなど、インシデント対応の基本的な流れを学ぶ
@@ -117,8 +117,8 @@ export default function IncidentResponseLesson() {
             options: [
               "根本原因を完全に特定できるまで一切対応しない",
               "まずロールバックやフィーチャーフラグの無効化など、影響を止める即応策を取る",
-              "翌営業日まで対応を待つ",
               "対応より先に原因となったコードの書いた担当者を特定する",
+              "翌営業日まで対応を待つ",
             ],
             answer: 1,
             explanation: "ユーザーへの影響が続いている間は、根本原因の完全な特定より先に影響を止める緩和策を優先します。",
@@ -127,22 +127,22 @@ export default function IncidentResponseLesson() {
             question: "インシデントコマンダー制を導入する目的として最も適切なものはどれか？",
             options: [
               "障害の責任を1人に押し付けるため",
-              "全体の状況把握・意思決定・コミュニケーションを1人に集約し、他のメンバーが調査や修正に集中できるようにするため",
               "対応する人数を減らしてコストを削減するため",
+              "全体の状況把握・意思決定・コミュニケーションを1人に集約し、他のメンバーが調査や修正に集中できるようにするため",
               "ポストモーテムを書かずに済ませるため",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "インシデントコマンダーは責任追及のための役割ではなく、統括・意思決定・調整に専念することで対応全体を円滑に進めるための役割です。",
           },
           {
             question: "調査が長引いている最中の関係者へのコミュニケーションとして適切なものはどれか？",
             options: [
-              "調査が完全に終わるまで一切連絡しない",
               "わかっていること・わかっていないこと・次の更新予定時刻を定期的に共有する",
-              "不確かな情報は一切共有せず沈黙を保つ",
               "対応が終わってから初めて状況を説明する",
+              "調査が完全に終わるまで一切連絡しない",
+              "不確かな情報は一切共有せず沈黙を保つ",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "調査中であっても、判明している範囲と不明な点、次の更新予定を定期的に共有することで、問い合わせの集中や不安を抑えられます。",
           },
         ]}

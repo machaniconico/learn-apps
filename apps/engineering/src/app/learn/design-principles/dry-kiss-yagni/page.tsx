@@ -30,7 +30,7 @@ function calculateShipping(cart) {
 }
 
 function showFreeShippingBanner(cart) {
-  if (cart.total >= 5000) return "送料無料まであと少し！"
+  if (cart.total < 5000) return "送料無料まであと少し！"
   return ""
 }
 
@@ -46,7 +46,7 @@ function calculateShipping(cart) {
 }
 
 function showFreeShippingBanner(cart) {
-  if (cart.total >= FREE_SHIPPING_THRESHOLD) return "送料無料まであと少し！"
+  if (cart.total < FREE_SHIPPING_THRESHOLD) return "送料無料まであと少し！"
   return ""
 }`}</code>
         </pre>
@@ -163,12 +163,12 @@ class Price {
           {
             question: "DRY原則における「重複」が本来指しているものはどれか？",
             options: [
-              "コードの見た目がたまたま似ていること",
-              "同じビジネスルール・仕様という『知識』が複数箇所に散らばっていること",
-              "同じ変数名を複数回使うこと",
               "同じファイル内に複数の関数が定義されていること",
+              "同じ変数名を複数回使うこと",
+              "同じビジネスルール・仕様という『知識』が複数箇所に散らばっていること",
+              "コードの見た目がたまたま似ていること",
             ],
-            answer: 1,
+            answer: 2,
             explanation: "DRYが問題視するのは、見た目の重複ではなく、同じビジネスルールという知識が複数箇所に重複して存在してしまう状態です。",
           },
           {
@@ -176,8 +176,8 @@ class Price {
             options: [
               "今必要な機能だけをシンプルに実装すること",
               "将来使うかもしれないという理由だけで、今は不要な拡張性を先取りして実装すること",
-              "重複したコードを1箇所にまとめること",
               "受け入れ基準を明確に書くこと",
+              "重複したコードを1箇所にまとめること",
             ],
             answer: 1,
             explanation: "YAGNIは、実際に必要になっていない機能を「将来のため」という理由だけで先取り実装することを戒める原則です。",
@@ -185,12 +185,12 @@ class Price {
           {
             question: "DRYをやりすぎることで起こりうる問題として適切なものはどれか？",
             options: [
-              "コードの行数が増えすぎる",
               "見た目が似ているだけの無関係な箇所を無理に共通化し、意図せず結合度が上がってしまう",
-              "テストが不要になる",
+              "コードの行数が増えすぎる",
               "非機能要件を満たせなくなる",
+              "テストが不要になる",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "たまたま似ているだけで変更理由が異なるコードを共通化すると、本来無関係な箇所同士が結合してしまい、片方の変更がもう片方に影響を及ぼすようになります。",
           },
         ]}

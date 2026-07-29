@@ -9,7 +9,7 @@ export default function SloSliLesson() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 mb-4">運用・監視 レッスン4</span>
+        <span className="bg-red-500/20 text-red-400 text-xs font-semibold px-2 py-1 rounded">運用・監視 レッスン4</span>
         <h1 className="text-3xl font-extrabold text-white mb-2">SLO・SLI・エラーバジェット</h1>
         <p className="text-gray-400">
           サービスレベルを数値で管理するSLI・SLOと、リリースの許容リスクを表すエラーバジェットの考え方を学ぶ
@@ -121,10 +121,10 @@ alert: ErrorBudgetBurnRateHigh
           {
             question: "SLI・SLO・SLAの関係として正しい説明はどれか？",
             options: [
-              "SLIは対外的な契約、SLOは実測値、SLAは内部目標である",
+              "SLAが最も厳しく、SLOはSLAより緩く設定するのが一般的である",
               "SLIは実測される指標、SLOはその指標への内部目標、SLAは違反時にペナルティを伴う対外的な契約である",
               "3つはすべて同じ意味で使ってよい",
-              "SLAが最も厳しく、SLOはSLAより緩く設定するのが一般的である",
+              "SLIは対外的な契約、SLOは実測値、SLAは内部目標である",
             ],
             answer: 1,
             explanation: "SLIは実測値、SLOは内部目標、SLAは対外的な契約です。通常SLAはSLOより緩めに設定し、余裕を持たせます。",
@@ -132,23 +132,23 @@ alert: ErrorBudgetBurnRateHigh
           {
             question: "エラーバジェットの説明として正しいものはどれか？",
             options: [
-              "エラーバジェットは0%固定であり、いかなる失敗も許されない",
               "「100% - SLO」で表される許容可能な失敗量であり、リリース可否などの意思決定に活用できる",
-              "エラーバジェットは一度計算したら二度と変動しない固定値である",
               "エラーバジェットはSLAの計算にのみ使われ、日々の運用判断には使わない",
+              "エラーバジェットは一度計算したら二度と変動しない固定値である",
+              "エラーバジェットは0%固定であり、いかなる失敗も許されない",
             ],
-            answer: 1,
+            answer: 0,
             explanation: "エラーバジェットはSLOの余裕分であり、消費状況を見ながらリリースの速度やリスクの取り方を判断する材料として使われます。",
           },
           {
             question: "バーンレート(消費速度)を監視する目的として最も適切なものはどれか？",
             options: [
               "月末になってからバジェットの残量を確認するため",
-              "通常より速いペースでバジェットが消費されている異常を早期に検知し、枯渇前に対応するため",
-              "SLAの契約書を自動生成するため",
               "ログの保存容量を計算するため",
+              "SLAの契約書を自動生成するため",
+              "通常より速いペースでバジェットが消費されている異常を早期に検知し、枯渇前に対応するため",
             ],
-            answer: 1,
+            answer: 3,
             explanation: "バーンレートを監視することで、月次の集計を待たずに異常な消費ペースを早期に検知し、リリース凍結などの対応を取れるようになります。",
           },
         ]}
