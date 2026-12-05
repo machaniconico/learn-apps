@@ -102,7 +102,7 @@ jobs:
         id: project
         run: |
           if [ "${{ matrix.app }}" = "javascript" ]; then
-            echo "name=code-study-7bg" >> "$GITHUB_OUTPUT"
+            echo "name=code-study" >> "$GITHUB_OUTPUT"
           else
             echo "name=${{ matrix.app }}-learn-app" >> "$GITHUB_OUTPUT"
           fi
