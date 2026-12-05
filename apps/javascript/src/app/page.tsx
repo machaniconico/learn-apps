@@ -263,6 +263,10 @@ export default function HomePage() {
               <span className="text-3xl mb-2 block">🛠️</span>
               <span className="text-sm font-semibold text-gray-200 group-hover:text-emerald-400 transition-colors">エンジニアリング</span>
             </a>
+            <a href="https://rust-learn-app.pages.dev/" className="group block bg-gray-900 border border-gray-800 hover:border-orange-500/50 rounded-xl p-5 text-center transition-colors">
+              <span className="text-3xl mb-2 block">🦀</span>
+              <span className="text-sm font-semibold text-gray-200 group-hover:text-orange-400 transition-colors">Rust</span>
+            </a>
           </div>
         </div>
       </section>

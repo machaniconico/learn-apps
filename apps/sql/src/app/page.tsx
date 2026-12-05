@@ -105,6 +105,7 @@ const crossLinks = [
   { href: "https://php-learn-app.pages.dev/", icon: "🐘", label: "PHP", hover: "hover:border-indigo-500/50", hoverText: "group-hover:text-indigo-400" },
   { href: "https://dart-learn-app.pages.dev/", icon: "🎯", label: "Dart", hover: "hover:border-teal-500/50", hoverText: "group-hover:text-teal-400" },
   { href: "https://engineering-learn-app.pages.dev/", icon: "🛠️", label: "エンジニアリング", hover: "hover:border-emerald-500/50", hoverText: "group-hover:text-emerald-400" },
+  { href: "https://rust-learn-app.pages.dev/", icon: "🦀", label: "Rust", hover: "hover:border-orange-500/50", hoverText: "group-hover:text-orange-400" },
 ];
 
 export default function HomePage() {

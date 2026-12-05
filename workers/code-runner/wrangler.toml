@@ -2,5 +2,11 @@ name = "learn-code-runner"
 main = "src/index.ts"
 compatibility_date = "2026-05-01"
 
-# The Glot.io API token is stored as a secret, NOT in this file:
-#   npx wrangler secret put GLOT_TOKEN
+[vars]
+# Default Judge0 CE endpoint. Override with your RapidAPI or self-hosted Judge0 URL:
+#   e.g. "https://judge0-ce.p.rapidapi.com" or "https://judge0.example.com"
+JUDGE0_BASE_URL = "https://ce.judge0.com"
+
+# Secrets (set via `npx wrangler secret put ...`, never commit here):
+#   npx wrangler secret put JUDGE0_RAPIDAPI_KEY   # if using RapidAPI
+#   npx wrangler secret put JUDGE0_AUTH_TOKEN     # if using self-hosted Judge0 with AUTHN_TOKEN

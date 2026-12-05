@@ -7,8 +7,8 @@ if [[ -z "${WORKER_URL:-}" ]]; then
 fi
 
 # SQL is intentionally excluded: it runs in-browser via sql.js, not through this
-# Worker/Glot. These are the 10 languages the Worker proxies to Glot.
-langs=(c cpp csharp java go ruby php swift kotlin dart)
+# Worker/Glot. These are the 11 languages the Worker proxies to Glot.
+langs=(c cpp csharp java go ruby php swift kotlin dart rust)
 
 code_for() {
   case "$1" in
@@ -41,6 +41,9 @@ code_for() {
       ;;
     dart)
       printf 'void main(){print("OK-dart");}'
+      ;;
+    rust)
+      printf 'fn main(){println!("OK-rust");}'
       ;;
     sql)
       printf "SELECT 'OK-sql';"

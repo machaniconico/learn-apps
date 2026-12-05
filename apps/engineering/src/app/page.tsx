@@ -12,6 +12,11 @@ const CATEGORY_ICON: Record<string, string> = {
   cicd: "🔄",
   operations: "📡",
   maintenance: "🔧",
+  security: "🛡️",
+  networking: "🔗",
+  "linux-cli": "💻",
+  "cloud-containers": "🐳",
+  "team-agile": "🤝",
 };
 
 const CATEGORY_TAGLINE: Record<string, string> = {
@@ -25,6 +30,11 @@ const CATEGORY_TAGLINE: Record<string, string> = {
   cicd: "自動化で安全に素早くリリースする",
   operations: "動き続けるシステムを支える運用",
   maintenance: "育てながら長く使えるシステムに",
+  security: "安全なシステムを守る認証・脆弱性対策",
+  networking: "HTTP・DNS・CORSなどWeb通信の仕組み",
+  "linux-cli": "ターミナル操作・ログ調査・デバッグの基礎",
+  "cloud-containers": "Dockerとクラウドで再現性の高い環境を作る",
+  "team-agile": "スクラム・質問術・合意形成など現場の仕事術",
 };
 
 const CARD_COLOR: Record<string, { border: string; bg: string; text: string; icon: string }> = {
@@ -38,6 +48,8 @@ const CARD_COLOR: Record<string, { border: string; bg: string; text: string; ico
   teal: { border: "border-teal-500/30", bg: "from-teal-500/10 to-teal-600/5", text: "text-teal-400", icon: "text-teal-500" },
   red: { border: "border-red-500/30", bg: "from-red-500/10 to-red-600/5", text: "text-red-400", icon: "text-red-500" },
   yellow: { border: "border-yellow-500/30", bg: "from-yellow-500/10 to-yellow-600/5", text: "text-yellow-400", icon: "text-yellow-500" },
+  green: { border: "border-green-500/30", bg: "from-green-500/10 to-green-600/5", text: "text-green-400", icon: "text-green-500" },
+  indigo: { border: "border-indigo-500/30", bg: "from-indigo-500/10 to-indigo-600/5", text: "text-indigo-400", icon: "text-indigo-500" },
 };
 
 export default function HomePage() {
@@ -198,6 +210,10 @@ export default function HomePage() {
             <a href="https://sql-learn-app.pages.dev/" className="group block bg-gray-900 border border-gray-800 hover:border-sky-500/50 rounded-xl p-5 text-center transition-colors">
               <span className="text-3xl mb-2 block">🗄️</span>
               <span className="text-sm font-semibold text-gray-200 group-hover:text-sky-400 transition-colors">SQL</span>
+            </a>
+            <a href="https://rust-learn-app.pages.dev/" className="group block bg-gray-900 border border-gray-800 hover:border-orange-500/50 rounded-xl p-5 text-center transition-colors">
+              <span className="text-3xl mb-2 block">🦀</span>
+              <span className="text-sm font-semibold text-gray-200 group-hover:text-orange-400 transition-colors">Rust</span>
             </a>
           </div>
         </div>

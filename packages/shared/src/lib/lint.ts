@@ -153,7 +153,7 @@ export function checkTypos(
     let m: RegExpExecArray | null;
     while ((m = re.exec(line)) !== null) {
       const w = m[0];
-      if (wordTypos[w]) {
+      if (Object.prototype.hasOwnProperty.call(wordTypos, w)) {
         messages.push({
           line: i + 1,
           col: m.index + 1,
@@ -427,4 +427,229 @@ export function checkMissingSemicolons(
     }
   }
   return messages;
+}
+
+const FULL_WIDTH_MAP: Record<string, string> = {
+  "\u3000": " ",
+  "（": "(",
+  "）": ")",
+  "｛": "{",
+  "｝": "}",
+  "［": "[",
+  "］": "]",
+  "；": ";",
+  "：": ":",
+  "，": ",",
+  "．": ".",
+  "＝": "=",
+  "＋": "+",
+  "－": "-",
+  "＊": "*",
+  "／": "/",
+  "＜": "<",
+  "＞": ">",
+  "！": "!",
+  "？": "?",
+  "＆": "&",
+  "｜": "|",
+  "％": "%",
+  "＃": "#",
+  "＠": "@",
+  "＾": "^",
+  "～": "~",
+  "＿": "_",
+  "“": '"',
+  "”": '"',
+  "‘": "'",
+  "’": "'",
+};
+
+const FULL_WIDTH_LABELS: Record<string, string> = {
+  "\u3000": "全角スペース",
+  "“": "全角ダブルクォート",
+  "”": "全角ダブルクォート",
+  "‘": "全角シングルクォート",
+  "’": "全角シングルクォート",
+};
+
+/**
+ * Detect accidental full-width spaces and punctuation outside strings/comments.
+ * One of the most common mistakes for Japanese beginners.
+ */
+export function checkFullWidthChars(
+  code: string,
+  opts?: BracketCheckOptions,
+): LintMessage[] {
+  const commentPrefixes = opts?.lineCommentPrefixes ?? ["//", "#", "--"];
+  const blockPairs = opts?.blockCommentPairs ?? [["/*", "*/"]];
+  const messages: LintMessage[] = [];
+  const lines = code.split("\n");
+  let inStr = false;
+  let strCh = "";
+  let inBlock = false;
+  let blockClose = "";
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let skip = false;
+
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      const rest = line.slice(j);
+
+      if (!inStr && !skip && !inBlock) {
+        for (const [op, cl] of blockPairs) {
+          if (rest.startsWith(op)) {
+            inBlock = true;
+            blockClose = cl;
+            j += op.length - 1;
+            break;
+          }
+        }
+        if (inBlock) continue;
+      }
+
+      if (inBlock) {
+        if (rest.startsWith(blockClose)) {
+          inBlock = false;
+          j += blockClose.length - 1;
+        }
+        continue;
+      }
+
+      if (!inStr && !skip) {
+        for (const prefix of commentPrefixes) {
+          if (rest.startsWith(prefix)) {
+            skip = true;
+            break;
+          }
+        }
+        if (skip) break;
+      }
+
+      const prev = j > 0 ? line[j - 1] : "";
+      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && prev !== "\\") {
+        inStr = true;
+        strCh = ch;
+        continue;
+      }
+      if (inStr && ch === strCh && prev !== "\\") {
+        inStr = false;
+        continue;
+      }
+      if (inStr) continue;
+
+      const half = FULL_WIDTH_MAP[ch];
+      if (half !== undefined) {
+        const label = FULL_WIDTH_LABELS[ch] ?? `全角の「${ch}」`;
+        const replacement = half === " " ? "半角スペース" : `半角の「${half}」`;
+        messages.push({
+          line: i + 1,
+          col: j + 1,
+          length: 1,
+          message: `${label}が入っています（${replacement}に直してください）`,
+          type: "error",
+        });
+      }
+    }
+
+    if (inStr && strCh !== "`") {
+      inStr = false;
+    }
+  }
+
+  return messages;
+}
+
+/**
+ * Convert full-width spaces and punctuation outside strings/comments to half-width.
+ */
+export function fixFullWidthChars(
+  code: string,
+  opts?: BracketCheckOptions,
+): string {
+  const commentPrefixes = opts?.lineCommentPrefixes ?? ["//", "#", "--"];
+  const blockPairs = opts?.blockCommentPairs ?? [["/*", "*/"]];
+  const lines = code.split("\n");
+  let inStr = false;
+  let strCh = "";
+  let inBlock = false;
+  let blockClose = "";
+
+  const fixedLines = lines.map((line) => {
+    let skip = false;
+    let out = "";
+
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      const rest = line.slice(j);
+
+      if (!inStr && !skip && !inBlock) {
+        let matchedOp = "";
+        for (const [op, cl] of blockPairs) {
+          if (rest.startsWith(op)) {
+            inBlock = true;
+            blockClose = cl;
+            matchedOp = op;
+            break;
+          }
+        }
+        if (matchedOp) {
+          out += matchedOp;
+          j += matchedOp.length - 1;
+          continue;
+        }
+      }
+
+      if (inBlock) {
+        if (rest.startsWith(blockClose)) {
+          out += blockClose;
+          inBlock = false;
+          j += blockClose.length - 1;
+          continue;
+        }
+        out += ch;
+        continue;
+      }
+
+      if (!inStr && !skip) {
+        for (const prefix of commentPrefixes) {
+          if (rest.startsWith(prefix)) {
+            skip = true;
+            break;
+          }
+        }
+        if (skip) {
+          out += rest;
+          break;
+        }
+      }
+
+      const prev = j > 0 ? line[j - 1] : "";
+      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && prev !== "\\") {
+        inStr = true;
+        strCh = ch;
+        out += ch;
+        continue;
+      }
+      if (inStr && ch === strCh && prev !== "\\") {
+        inStr = false;
+        out += ch;
+        continue;
+      }
+      if (inStr) {
+        out += ch;
+        continue;
+      }
+
+      out += FULL_WIDTH_MAP[ch] ?? ch;
+    }
+
+    if (inStr && strCh !== "`") {
+      inStr = false;
+    }
+    return out;
+  });
+
+  return fixedLines.join("\n");
 }

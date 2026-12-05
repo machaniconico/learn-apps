@@ -1,11 +1,12 @@
 // Code execution runner.
 //
-// Programs are compiled/run on Glot.io (https://glot.io), reached through our
-// own Cloudflare Worker proxy so the Glot API token stays server-side and is
-// never shipped to the browser. The Worker lives in `workers/code-runner/`.
+// Programs are compiled/run on Judge0 (https://judge0.com), reached through our
+// own Cloudflare Worker proxy (`workers/code-runner/`) so API credentials stay
+// server-side and are never shipped to the browser.
 //
-// History: we previously used the public Piston API (emkc.org), which became
-// whitelist-only on 2026-02-15 and started returning HTTP 401 for everyone.
+// History:
+// - 2026-02-15: Public Piston API (emkc.org) became whitelist-only (HTTP 401).
+// - 2026-12: Migrated Worker from Glot.io (old `/api/run` returned 404) to Judge0.
 
 // Deployed Worker URL (workers/code-runner). Override per-build with
 // NEXT_PUBLIC_CODE_RUNNER_URL.
@@ -38,6 +39,7 @@ const SUPPORTED_LANGUAGES = new Set([
   "swift",
   "kotlin",
   "dart",
+  "rust",
 ]);
 
 interface RunnerResponse {
@@ -50,6 +52,7 @@ interface RunnerResponse {
 export async function executeCode(
   lang: string,
   code: string,
+  stdin?: string,
 ): Promise<ExecutionResult> {
   if (!SUPPORTED_LANGUAGES.has(lang)) {
     throw new Error(`未対応の言語: ${lang}`);
@@ -59,10 +62,18 @@ export async function executeCode(
   const timeout = setTimeout(() => controller.abort(), 30000);
 
   try {
+    const payload: { language: string; code: string; stdin?: string } = {
+      language: lang,
+      code,
+    };
+    if (stdin !== undefined && stdin.length > 0) {
+      payload.stdin = stdin;
+    }
+
     const response = await fetch(RUNNER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language: lang, code }),
+      body: JSON.stringify(payload),
       signal: controller.signal,
     });
 
@@ -83,16 +94,21 @@ export async function executeCode(
     const data = (await response.json()) as RunnerResponse;
 
     const stdout = data.stdout ?? "";
+    const rawStderr = data.stderr?.trim() ?? "";
+    const rawError = data.error?.trim() ?? "";
     // Glot returns compile and runtime errors together in `stderr`; `error` is
-    // for runner-level failures (timeouts, etc). Both go to stderr for display.
-    const stderr = [data.stderr, data.error]
-      .filter((s): s is string => Boolean(s && s.trim()))
+    // for runner-level failures (non-zero exit, timeouts, etc).
+    const stderr = [rawStderr, rawError]
+      .filter((s): s is string => Boolean(s))
       .join("\n");
 
+    // Glot sets `error` on non-zero exit / compile failure / timeout.
+    // Do not treat stderr alone as failure because valid programs can write to
+    // stderr (e.g. eprintln!, compiler warnings, panic hooks caught by catch_unwind).
     return {
       stdout,
       stderr,
-      exitCode: stderr ? 1 : 0,
+      exitCode: rawError ? 1 : 0,
     };
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {

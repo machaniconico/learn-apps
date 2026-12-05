@@ -20,6 +20,7 @@ export const languages: LanguageConfig[] = [
   { id: "kotlin", name: "Kotlin", emoji: "🟣", url: "https://kotlin-learn-app.pages.dev/", hoverBorderColor: "hover:border-violet-500/50", hoverTextColor: "group-hover:text-violet-400" },
   { id: "php", name: "PHP", emoji: "🐘", url: "https://php-learn-app.pages.dev/", hoverBorderColor: "hover:border-indigo-500/50", hoverTextColor: "group-hover:text-indigo-400" },
   { id: "dart", name: "Dart", emoji: "🎯", url: "https://dart-learn-app.pages.dev/", hoverBorderColor: "hover:border-teal-500/50", hoverTextColor: "group-hover:text-teal-400" },
+  { id: "rust", name: "Rust", emoji: "🦀", url: "https://rust-learn-app.pages.dev/", hoverBorderColor: "hover:border-orange-500/50", hoverTextColor: "group-hover:text-orange-400" },
 ];
 
 export function getOtherLanguages(currentLanguageId: string): LanguageConfig[] {
