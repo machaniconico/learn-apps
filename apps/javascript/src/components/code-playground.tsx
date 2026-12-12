@@ -8,6 +8,7 @@ import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { keymap, placeholder as cmPlaceholder } from "@codemirror/view";
+import { indentWithTab } from "@codemirror/commands";
 import { linter, type Diagnostic } from "@codemirror/lint";
 import { ExportMenu } from "./export-menu";
 
@@ -870,6 +871,7 @@ export function CodePlayground({
           return true;
         },
       },
+      indentWithTab,
     ]);
 
     const editorTheme = EditorView.theme({

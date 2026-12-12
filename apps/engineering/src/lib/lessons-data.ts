@@ -107,6 +107,51 @@ const maintenanceLessons: Lesson[] = [
   { id: "knowledge-sharing", title: "ナレッジ共有と属人化解消", description: "特定の人しか分からない状態(属人化)を防ぎ、チーム全体で知識を共有する仕組みづくりを学ぶ", category: "maintenance", order: 6 },
 ];
 
+const securityLessons: Lesson[] = [
+  { id: "auth-basics", title: "認証と認可の基本", description: "本人確認を行う認証と権限を判定する認可の違い、セッション・JWT・OAuth/OIDCの基礎を学ぶ", category: "security", order: 1 },
+  { id: "web-vulnerabilities", title: "代表的なWeb脆弱性(OWASP)", description: "XSS・CSRF・SQLインジェクションなど実務で必ず防ぐべき脆弱性の仕組みと対策を学ぶ", category: "security", order: 2 },
+  { id: "cryptography-hashing", title: "暗号化・ハッシュとパスワード管理", description: "暗号化とハッシュ化の違い、HTTPS/TLS、ソルト付きパスワードハッシュの安全な扱い方を学ぶ", category: "security", order: 3 },
+  { id: "secret-least-privilege", title: "最小権限とシークレット管理", description: "必要最小限の権限だけを付与する原則と、APIキーや認証情報の漏洩を防ぐ管理方法を学ぶ", category: "security", order: 4 },
+  { id: "input-validation", title: "入力検証と安全なコーディング", description: "外部入力を信頼しない境界防衛、バリデーション・エスケープ・パラメータ化クエリの基本を学ぶ", category: "security", order: 5 },
+  { id: "vulnerability-management", title: "脆弱性対応とセキュリティ運用", description: "CVEの確認・依存パッケージ監査・セキュリティパッチ適用など継続的な守りの運用を学ぶ", category: "security", order: 6 },
+];
+
+const networkingLessons: Lesson[] = [
+  { id: "http-https", title: "HTTPとHTTPSの仕組み", description: "リクエスト/レスポンス構造、メソッド・ステータスコード・ヘッダ・TLS暗号化の基本を学ぶ", category: "networking", order: 1 },
+  { id: "dns-ip-tcp", title: "IP・DNS・TCP/UDPの基礎", description: "ドメインからIPアドレスを引くDNS、信頼性重視のTCPと速度重視のUDP、ポート番号の役割を学ぶ", category: "networking", order: 2 },
+  { id: "browser-web-flow", title: "ブラウザがWebページを表示するまで", description: "URL入力からDNS解決・TCP/TLS接続・HTML/CSS/JS描画までの一連の通信と処理の流れを学ぶ", category: "networking", order: 3 },
+  { id: "cookies-cors-sessions", title: "Cookie・セッション・CORS", description: "状態保持の仕組み、SameSite・HttpOnly属性、オリジン間リソース共有(CORS)の仕組みを学ぶ", category: "networking", order: 4 },
+  { id: "proxy-cdn-nat", title: "リバースプロキシ・CDN・NAT", description: "Webサービスを支えるリバースプロキシ・CDNのキャッシュ配信・NATの役割を学ぶ", category: "networking", order: 5 },
+  { id: "network-debugging", title: "ネットワークのトラブルシュート", description: "DevTools・curl・dig/nslookupを使った通信エラー・CORS・タイムアウトの切り分け手順を学ぶ", category: "networking", order: 6 },
+];
+
+const linuxCliLessons: Lesson[] = [
+  { id: "shell-basics", title: "シェルと基本コマンド", description: "ターミナルでのディレクトリ移動・ファイル操作・標準入力/出力/エラー出力の基本を学ぶ", category: "linux-cli", order: 1 },
+  { id: "permissions-processes", title: "ファイル権限とプロセス管理", description: "rwx権限(chmod/chown)の読み方と、プロセス確認・終了(ps/kill)・シグナルの基礎を学ぶ", category: "linux-cli", order: 2 },
+  { id: "pipes-text-processing", title: "パイプ・リダイレクトとログ検索", description: "パイプ(|)とリダイレクトでコマンドを組み合わせ、grep・tail・sortでログを素早く調査する方法を学ぶ", category: "linux-cli", order: 3 },
+  { id: "env-path-packages", title: "環境変数・PATHとパッケージ管理", description: "環境変数とPATHの解決順序、言語ランタイムやパッケージ管理ツールの安全な運用を学ぶ", category: "linux-cli", order: 4 },
+  { id: "ssh-remote", title: "SSHとリモートサーバー操作", description: "公開鍵認証によるSSH接続、config管理、ポートフォワーディングやファイル転送の基本を学ぶ", category: "linux-cli", order: 5 },
+  { id: "debugging-workflow", title: "デバッグと問題切り分けの進め方", description: "再現手順の最小化、仮説検証、二分探索・ログ・ブレークポイントを使った体系的な原因調査を学ぶ", category: "linux-cli", order: 6 },
+];
+
+const cloudContainersLessons: Lesson[] = [
+  { id: "docker-basics", title: "Dockerとコンテナの基本", description: "仮想マシンとコンテナの違い、イメージとコンテナの関係、開発環境を揃えるメリットを学ぶ", category: "cloud-containers", order: 1 },
+  { id: "dockerfile-design", title: "Dockerfileとイメージ設計", description: "レイヤーキャッシュを活かす書き方、マルチステージビルド、軽量で安全なイメージ設計を学ぶ", category: "cloud-containers", order: 2 },
+  { id: "docker-compose", title: "Docker Composeによる開発環境", description: "アプリとDBなど複数コンテナを1つの設定で起動・連携するDocker Composeの実践を学ぶ", category: "cloud-containers", order: 3 },
+  { id: "cloud-models", title: "クラウド基礎(IaaS・PaaS・サーバーレス)", description: "クラウドのサービスモデルの違い、責任共有モデル、マネージドサービスを選ぶ判断軸を学ぶ", category: "cloud-containers", order: 4 },
+  { id: "iac-basics", title: "IaC(Infrastructure as Code)入門", description: "インフラ構成をコードで管理し、再現性・レビュー・差分適用を実現するIaCの考え方を学ぶ", category: "cloud-containers", order: 5 },
+  { id: "cloud-cost-design", title: "クラウドのコスト意識とリソース設計", description: "従量課金モデルの仕組み、オートスケール・不要リソース削除・予算アラートなどコスト管理を学ぶ", category: "cloud-containers", order: 6 },
+];
+
+const teamAgileLessons: Lesson[] = [
+  { id: "agile-scrum", title: "アジャイル開発とスクラムの基本", description: "短い反復で価値を届けるアジャイルの考え方と、スプリント・ロール・イベントの基本を学ぶ", category: "team-agile", order: 1 },
+  { id: "task-breakdown", title: "タスク分解と進捗共有", description: "大きな仕事を着手可能な粒度に分解する方法と、カンバン・デイリーでの詰まり共有のコツを学ぶ", category: "team-agile", order: 2 },
+  { id: "async-communication", title: "非同期コミュニケーションと質問の仕方", description: "結論先出し・背景と再現情報の共有など、リモート・チーム開発で信頼されるテキスト術を学ぶ", category: "team-agile", order: 3 },
+  { id: "retrospective", title: "振り返り(レトロスペクティブ)", description: "KPTなどでチームの課題を安全に振り返り、次のスプリントで実行できる改善アクションにつなげる方法を学ぶ", category: "team-agile", order: 4 },
+  { id: "stakeholder-alignment", title: "非エンジニア・関係者との合意形成", description: "技術的な制約やトレードオフを事業価値の言葉に翻訳し、期待値をすり合わせる進め方を学ぶ", category: "team-agile", order: 5 },
+  { id: "engineer-career-learning", title: "エンジニアの学び方とキャリア設計", description: "公式ドキュメント(一次情報)の読み方、アウトプット習慣、実務で成長し続ける戦略を学ぶ", category: "team-agile", order: 6 },
+];
+
 export const CATEGORIES: CategoryInfo[] = [
   { id: "requirements", name: "要件定義", path: "/learn/requirements", color: "emerald", difficulty: "beginner", lessons: requirementsLessons },
   { id: "design-principles", name: "設計原則", path: "/learn/design-principles", color: "violet", difficulty: "intermediate", lessons: designPrinciplesLessons },
@@ -118,6 +163,11 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: "cicd", name: "CI/CD", path: "/learn/cicd", color: "teal", difficulty: "intermediate", lessons: cicdLessons },
   { id: "operations", name: "運用・監視", path: "/learn/operations", color: "red", difficulty: "advanced", lessons: operationsLessons },
   { id: "maintenance", name: "保守", path: "/learn/maintenance", color: "yellow", difficulty: "intermediate", lessons: maintenanceLessons },
+  { id: "security", name: "セキュリティ基礎", path: "/learn/security", color: "red", difficulty: "intermediate", lessons: securityLessons },
+  { id: "networking", name: "ネットワーク・Web基礎", path: "/learn/networking", color: "blue", difficulty: "beginner", lessons: networkingLessons },
+  { id: "linux-cli", name: "Linux・CLI・開発環境", path: "/learn/linux-cli", color: "green", difficulty: "beginner", lessons: linuxCliLessons },
+  { id: "cloud-containers", name: "コンテナ・クラウド基礎", path: "/learn/cloud-containers", color: "indigo", difficulty: "intermediate", lessons: cloudContainersLessons },
+  { id: "team-agile", name: "チーム開発・アジャイル", path: "/learn/team-agile", color: "orange", difficulty: "beginner", lessons: teamAgileLessons },
 ];
 
 export function getCategoryInfo(categoryId: string): CategoryInfo | undefined {

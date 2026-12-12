@@ -24,12 +24,22 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: "開発",
+    label: "基礎・インフラ",
+    items: [
+      { href: "/learn/networking", label: "ネットワーク・Web基礎" },
+      { href: "/learn/linux-cli", label: "Linux・CLI・開発環境" },
+      { href: "/learn/security", label: "セキュリティ基礎" },
+      { href: "/learn/cloud-containers", label: "コンテナ・クラウド基礎" },
+    ],
+  },
+  {
+    label: "開発・チーム",
     items: [
       { href: "/learn/git-workflow", label: "Git運用" },
       { href: "/learn/code-quality", label: "コード品質" },
       { href: "/learn/testing-strategy", label: "テスト戦略" },
       { href: "/learn/cicd", label: "CI/CD" },
+      { href: "/learn/team-agile", label: "チーム開発・アジャイル" },
     ],
   },
   {
