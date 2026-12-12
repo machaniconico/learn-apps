@@ -11,9 +11,11 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "build:all": "turbo build",
-    "deploy:all": "turbo deploy"
+    "deploy:all": "turbo deploy",
+    "test:unit": "vitest run packages/shared/src/lib/__tests__"
   },
   "devDependencies": {
-    "turbo": "^2"
+    "turbo": "^2",
+    "vitest": "^5.1.2"
   }
 }

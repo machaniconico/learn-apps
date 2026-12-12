@@ -2,14 +2,15 @@
 
 import { useMemo } from "react";
 import { javascript } from "@codemirror/lang-javascript";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintSwift } from "../lib/linter";
 
-interface SwiftEditorProps {
+type SwiftEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
+
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["//"] };
+const SYMBOL_SNIPPETS = ["{}", "()", "[]", "->", "\\()", "?", "??", ":", "==", "!=", "&&", "||"];
 
 const DEFAULT_CODE = `// Swiftコードを確認してみましょう！
 
@@ -27,7 +28,8 @@ print(squares)
 export function SwiftEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: SwiftEditorProps) {
   const languageExtensions = useMemo(() => [javascript()], []);
 
@@ -39,11 +41,12 @@ export function SwiftEditor({
       accentButtonClass="bg-orange-600 hover:bg-orange-500 disabled:bg-orange-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintSwift}
-      commentOptions={{ lineCommentPrefixes: ["//"] }}
-      symbolSnippets={["{}", "()", "[]", "->", "\\()", "?", "??", ":", "==", "!=", "&&", "||"]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

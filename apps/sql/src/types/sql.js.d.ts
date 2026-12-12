@@ -6,8 +6,17 @@ declare module "sql.js" {
     values: SqlValue[][];
   }
 
+  export interface Statement {
+    get(): SqlValue[];
+    getColumnNames(): string[];
+    getSQL(): string;
+    step(): boolean;
+    free(): void;
+  }
+
   export interface Database {
     exec(sql: string): QueryExecResult[];
+    prepare(sql: string): Statement;
     close(): void;
   }
 
@@ -17,6 +26,7 @@ declare module "sql.js" {
 
   export interface InitSqlJsConfig {
     locateFile?: (file: string) => string;
+    wasmBinary?: Uint8Array;
   }
 
   export default function initSqlJs(

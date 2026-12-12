@@ -3,14 +3,12 @@
 import { useMemo } from "react";
 import { StreamLanguage } from "@codemirror/language";
 import { clike } from "@codemirror/legacy-modes/mode/clike";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintCpp } from "../lib/linter";
 
-interface CppEditorProps {
+type CppEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
 
 const cppLanguage = StreamLanguage.define(clike({
   name: "cpp",
@@ -54,6 +52,9 @@ const cppLanguage = StreamLanguage.define(clike({
   },
 }));
 
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["//"] };
+const SYMBOL_SNIPPETS = ["{}", "()", "[]", ";", "::", "<<", ">>", "->", "*", "&", "==", "!="];
+
 const DEFAULT_CODE = `// C++コードを確認してみましょう！
 #include <iostream>
 #include <string>
@@ -75,7 +76,8 @@ int main() {
 export function CppEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: CppEditorProps) {
   const languageExtensions = useMemo(() => [cppLanguage], []);
 
@@ -87,11 +89,12 @@ export function CppEditor({
       accentButtonClass="bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintCpp}
-      commentOptions={{ lineCommentPrefixes: ["//"] }}
-      symbolSnippets={["{}", "()", "[]", ";", "::", "<<", ">>", "->", "*", "&", "==", "!="]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

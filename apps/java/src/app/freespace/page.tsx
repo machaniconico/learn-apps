@@ -1,3 +1,4 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { JavaEditor } from "@/components/java-editor";
 
 const DEFAULT_CODE = `// Java FizzBuzz & コレクション操作
@@ -59,66 +60,59 @@ public class Main {
 }
 `;
 
+const EXAMPLE = `import java.util.Arrays;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] scores = {80, 45, 90, 60};
+        int total = Arrays.stream(scores).filter(score -> score >= 60).sum();
+        System.out.println(total);
+    }
+}
+`;
+
+const COLLECTION = `import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String item : new String[]{"tea", "cake", "tea"}) {
+            counts.merge(item, 1, Integer::sum);
+        }
+        counts.forEach((item, count) -> System.out.println(item + ": " + count));
+    }
+}
+`;
+
+const INPUT = `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        if (scanner.hasNextInt()) System.out.println(scanner.nextInt() * 2);
+    }
+}
+`;
+
+const TEMPLATES = [
+  { title: "FizzBuzz とデータ操作", code: DEFAULT_CODE },
+  { title: "Stream で集計する", code: EXAMPLE },
+  { title: "Map で出現回数を数える", code: COLLECTION },
+  { title: "Scanner で整数を読む", code: INPUT, stdin: "7\n" },
+] satisfies [FreespaceTemplate, ...FreespaceTemplate[]];
+
+const CHALLENGES: FreespaceChallenge[] = [
+  { title: "条件に合う件数", description: "60 点以上の合計点を、該当する人数の表示に変えてください。", code: EXAMPLE, expectedOutput: "3" },
+  { title: "2 回以上現れる商品", description: "2 回以上現れる商品だけを表示してください。", code: COLLECTION, expectedOutput: "tea: 2" },
+  { title: "入力された数を三乗する", description: "標準入力の整数を読み取り、三乗を表示してください。",
+    code: INPUT, stdin: "7\n", expectedOutput: "343" },
+];
+
 export default function FreespacePage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🚀</span>
-            <h1 className="text-3xl font-bold text-gray-100">Javaフリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">
-            Javaコードを自由に書いて実行できるフリースペースです
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              ブラウザ上で動作（インストール不要）
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Ctrl+Enter で実行
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Tabキーでインデント
-            </div>
-          </div>
-        </div>
-
-        {/* Editor */}
-        <JavaEditor defaultCode={DEFAULT_CODE} height="480px" />
-
-        {/* Tips */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">基本構文</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              変数宣言、制御構文、メソッド定義、クラスなどJavaの基本的な構文を自由に試せます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">Collections・Stream</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ArrayList, HashMap, Stream API, Optionalなどのコレクション機能をブラウザ上で確認できます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">注意事項</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ファイルシステムへのアクセスやネットワーク通信はブラウザのセキュリティ制限により一部制限があります。
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FreespaceShell language="java" title="Java フリースペース"
+      description="Stream・Map・Scanner でデータ処理を試せます。" editor={JavaEditor}
+      templates={TEMPLATES} challenges={CHALLENGES} />
   );
 }

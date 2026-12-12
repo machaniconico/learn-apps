@@ -2,14 +2,12 @@
 
 import { useMemo } from "react";
 import { rust } from "@codemirror/lang-rust";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintRust } from "../lib/linter";
 
-interface RustEditorProps {
+type RustEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
 
 const DEFAULT_CODE = `// Rustコードを実行してみましょう！
 fn main() {
@@ -29,7 +27,8 @@ const SYMBOL_SNIPPETS = ["->", "=>", "::", "&mut ", "{}", "()", "[]", '"', "==",
 export function RustEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: RustEditorProps) {
   const languageExtensions = useMemo(() => [rust()], []);
 
@@ -41,11 +40,12 @@ export function RustEditor({
       accentButtonClass="bg-orange-600 hover:bg-orange-500 disabled:bg-orange-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintRust}
       commentOptions={COMMENT_OPTIONS}
       symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

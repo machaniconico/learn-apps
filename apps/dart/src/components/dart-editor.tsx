@@ -2,14 +2,15 @@
 
 import { useMemo } from "react";
 import { javascript } from "@codemirror/lang-javascript";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintDart } from "../lib/linter";
 
-interface DartEditorProps {
+type DartEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
+
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["//"] };
+const SYMBOL_SNIPPETS = ["{}", "()", "[]", ";", "=>", "?", "??", "${}", "==", "!=", "&&", "||"];
 
 const DEFAULT_CODE = `// Dartコードを確認してみましょう！
 void main() {
@@ -25,7 +26,8 @@ void main() {
 export function DartEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: DartEditorProps) {
   const languageExtensions = useMemo(() => [javascript()], []);
 
@@ -37,11 +39,12 @@ export function DartEditor({
       accentButtonClass="bg-teal-600 hover:bg-teal-500 disabled:bg-teal-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintDart}
-      commentOptions={{ lineCommentPrefixes: ["//"] }}
-      symbolSnippets={["{}", "()", "[]", ";", "=>", "?", "??", "${}", "==", "!=", "&&", "||"]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

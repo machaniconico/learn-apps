@@ -3,14 +3,12 @@
 import { useMemo } from "react";
 import { StreamLanguage } from "@codemirror/language";
 import { clike } from "@codemirror/legacy-modes/mode/clike";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintC } from "../lib/linter";
 
-interface CEditorProps {
+type CEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
 
 const cLanguage = StreamLanguage.define(clike({
   name: "c",
@@ -42,6 +40,9 @@ const cLanguage = StreamLanguage.define(clike({
   },
 }));
 
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["//"] };
+const SYMBOL_SNIPPETS = ["{}", "()", "[]", ";", "*", "&", "->", "%d", "%s", "\\n", "==", "!="];
+
 const DEFAULT_CODE = `// Cコードを確認してみましょう！
 #include <stdio.h>
 
@@ -62,7 +63,8 @@ int main() {
 export function CEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: CEditorProps) {
   const languageExtensions = useMemo(() => [cLanguage], []);
 
@@ -74,11 +76,12 @@ export function CEditor({
       accentButtonClass="bg-teal-600 hover:bg-teal-500 disabled:bg-teal-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintC}
-      commentOptions={{ lineCommentPrefixes: ["//"] }}
-      symbolSnippets={["{}", "()", "[]", ";", "*", "&", "->", "%d", "%s", "\\n", "==", "!="]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

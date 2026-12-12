@@ -2,14 +2,15 @@
 
 import { useMemo } from "react";
 import { php } from "@codemirror/lang-php";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintPhp } from "../lib/linter";
 
-interface PhpEditorProps {
+type PhpEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
+
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["//", "#"] };
+const SYMBOL_SNIPPETS = ["<?php", "$", "->", "=>", "{}", "()", "[]", ";", "===", "!==", "\\n"];
 
 const DEFAULT_CODE = `<?php
 // PHPコードを確認してみましょう！
@@ -24,7 +25,8 @@ print_r($squares);
 export function PhpEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: PhpEditorProps) {
   const languageExtensions = useMemo(() => [php()], []);
 
@@ -36,11 +38,12 @@ export function PhpEditor({
       accentButtonClass="bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintPhp}
-      commentOptions={{ lineCommentPrefixes: ["//", "#"] }}
-      symbolSnippets={["<?php", "$", "->", "=>", "{}", "()", "[]", ";", "===", "!==", "\\n"]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

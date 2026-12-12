@@ -57,6 +57,7 @@ interface Judge0SubmissionResponse {
   compile_output?: string | null;
   message?: string | null;
   status?: { id?: number; description?: string };
+  exit_code?: number | null;
 }
 
 // Per-isolate cache of resolved language IDs keyed by Judge0 base URL.
@@ -281,7 +282,7 @@ export default {
     let judgeRes: Response;
     try {
       judgeRes = await fetch(
-        `${baseUrl}/submissions?base64_encoded=true&wait=true&fields=stdout,stderr,compile_output,message,status`,
+        `${baseUrl}/submissions?base64_encoded=true&wait=true&fields=stdout,stderr,compile_output,message,status,exit_code`,
         {
           method: "POST",
           headers,
@@ -320,10 +321,18 @@ export default {
     const statusId = data.status?.id ?? 0;
     const statusDesc = data.status?.description ?? "";
 
-    // Judge0 status id 3 = Accepted (exit code 0).
-    const stderr = [compileOutput, stderrRaw, message].filter((s) => Boolean(s.trim())).join("\n");
-    const error = statusId === 3 ? "" : statusDesc || "Execution failed";
+    const status = statusId === 3 ? "success"
+      : statusId === 5 ? "timeout"
+      : statusId === 6 ? "compile_error"
+      : statusId === 4 || (statusId >= 7 && statusId <= 12) ? "runtime_error"
+      : "infrastructure_error";
+    const compilationError = status === "compile_error" ? compileOutput || statusDesc : undefined;
+    const stderr = [compilationError ? "" : compileOutput, stderrRaw, message].filter(Boolean).join("\n");
+    const error = status === "success" ? "" : statusDesc || "Execution failed";
 
-    return json({ stdout, stderr, error }, 200, cors);
+    return json({
+      stdout, stderr, error, status, compilationError,
+      exitCode: data.exit_code ?? (status === "success" ? 0 : 1),
+    }, 200, cors);
   },
 };

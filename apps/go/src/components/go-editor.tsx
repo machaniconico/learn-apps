@@ -2,14 +2,15 @@
 
 import { useMemo } from "react";
 import { go } from "@codemirror/lang-go";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintGo } from "../lib/linter";
 
-interface GoEditorProps {
+type GoEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
+
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["//"] };
+const SYMBOL_SNIPPETS = [":=", "{}", "()", "[]", '"', "==", "!=", "<-", "&&", "||", "\\n"];
 
 const DEFAULT_CODE = `// Goコードを確認してみましょう！
 package main
@@ -30,7 +31,8 @@ func main() {
 export function GoEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: GoEditorProps) {
   const languageExtensions = useMemo(() => [go()], []);
 
@@ -42,11 +44,12 @@ export function GoEditor({
       accentButtonClass="bg-cyan-600 hover:bg-cyan-500 disabled:bg-cyan-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintGo}
-      commentOptions={{ lineCommentPrefixes: ["//"] }}
-      symbolSnippets={[":=", "{}", "()", "[]", '"', "==", "!=", "<-", "&&", "||", "\\n"]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

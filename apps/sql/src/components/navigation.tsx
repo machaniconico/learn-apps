@@ -8,6 +8,7 @@ import { Search } from "@/components/search";
 
 const TOP_ITEMS = [
   { href: "/", label: "ホーム" },
+  { href: "/freespace", label: "フリースペース" },
 ];
 
 const NAV_GROUPS = [

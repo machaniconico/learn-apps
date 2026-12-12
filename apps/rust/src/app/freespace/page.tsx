@@ -1,6 +1,7 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { RustEditor } from "@/components/rust-editor";
 
-const DEFAULT_CODE = `// Rust フリースペース — FizzBuzz・イテレータ・HashMap
+const DEFAULT_CODE = `// Rust フリースペース：FizzBuzz・イテレータ・HashMap
 use std::collections::HashMap;
 
 fn main() {
@@ -39,33 +40,56 @@ fn main() {
 }
 `;
 
+const EXAMPLE = `fn main() {
+    let scores = [80, 45, 90, 60];
+    let total: i32 = scores.iter().copied().filter(|&score| score >= 60).sum();
+    println!("{}", total);
+}
+`;
+
+const COLLECTION = `use std::collections::BTreeMap;
+
+fn main() {
+    let mut counts = BTreeMap::new();
+    for item in ["tea", "cake", "tea"] {
+        *counts.entry(item).or_insert(0) += 1;
+    }
+    for (item, count) in counts {
+        println!("{}: {}", item, count);
+    }
+}
+`;
+
+const INPUT = `use std::io;
+
+fn main() {
+    let mut line = String::new();
+    if io::stdin().read_line(&mut line).is_ok() {
+        if let Ok(n) = line.trim().parse::<i32>() {
+            println!("{}", n * 2);
+        }
+    }
+}
+`;
+
+const TEMPLATES = [
+  { title: "FizzBuzz とデータ操作", code: DEFAULT_CODE },
+  { title: "イテレータで集計する", code: EXAMPLE },
+  { title: "BTreeMap で出現回数を数える", code: COLLECTION },
+  { title: "read_line で整数を読む", code: INPUT, stdin: "7\n" },
+] satisfies [FreespaceTemplate, ...FreespaceTemplate[]];
+
+const CHALLENGES: FreespaceChallenge[] = [
+  { title: "条件に合う件数", description: "60 点以上の合計点を、該当する人数の表示に変えてください。", code: EXAMPLE, expectedOutput: "3" },
+  { title: "2 回以上現れる商品", description: "2 回以上現れる商品だけを表示してください。", code: COLLECTION, expectedOutput: "tea: 2" },
+  { title: "入力された数を三乗する", description: "標準入力の整数を読み取り、三乗を表示してください。",
+    code: INPUT, stdin: "7\n", expectedOutput: "343" },
+];
+
 export default function FreespacePage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🦀</span>
-            <h1 className="text-3xl font-bold text-gray-100">Rustフリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">
-            Rustコードを自由に書いてコンパイル・実行できるフリースペースです
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <span className="text-orange-400">✓</span> ブラウザ上で動作（インストール不要）
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <span className="text-orange-400">✓</span> Ctrl+Enter で実行
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <span className="text-orange-400">✓</span> 所有権・借用エラーの日本語ヒント対応
-            </div>
-          </div>
-        </div>
-
-        <RustEditor defaultCode={DEFAULT_CODE} height="480px" />
-      </div>
-    </div>
+    <FreespaceShell language="rust" title="Rust フリースペース"
+      description="イテレータ・所有権・標準入力を使ったコードを試せます。" editor={RustEditor}
+      templates={TEMPLATES} challenges={CHALLENGES} />
   );
 }

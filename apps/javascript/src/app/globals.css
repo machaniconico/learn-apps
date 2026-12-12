@@ -57,3 +57,16 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.playground-editor-toolbar .playground-settings[open] > div {
+  position: absolute;
+  width: min(19rem, calc(100vw - 3rem));
+  top: 100%;
+  right: 0.75rem;
+  z-index: 2;
+}
+
+.playground-log[data-level="error"] { color: #fca5a5; }
+.playground-log[data-level="warn"] { color: #fcd34d; }
+html.light .playground-log[data-level="error"] { color: #b91c1c; }
+html.light .playground-log[data-level="warn"] { color: #92400e; }

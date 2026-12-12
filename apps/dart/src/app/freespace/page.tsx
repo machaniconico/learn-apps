@@ -1,3 +1,4 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { DartEditor } from "@/components/dart-editor";
 
 const DEFAULT_CODE = `// Dart FizzBuzz + リスト操作 + クラス
@@ -60,49 +61,48 @@ class Person {
 }
 `;
 
+const EXAMPLE = `void main() {
+  final scores = [8, 3, 5];
+  final doubled = scores.map((score) => score * 2);
+  print(doubled.join(', '));
+}
+`;
+
+const COLLECTION = `void main() {
+  final counts = <String, int>{};
+  for (final item in ['tea', 'cake', 'tea']) {
+    counts.update(item, (count) => count + 1, ifAbsent: () => 1);
+  }
+  counts.forEach((item, count) => print('$item: $count'));
+}
+`;
+
+const INPUT = `import 'dart:io';
+
+void main() {
+  final n = int.tryParse(stdin.readLineSync() ?? '');
+  if (n != null) print(n * 2);
+}
+`;
+
+const TEMPLATES = [
+  { title: "FizzBuzz とデータ操作", code: DEFAULT_CODE },
+  { title: "List の変換", code: EXAMPLE },
+  { title: "Map で出現回数を数える", code: COLLECTION },
+  { title: "stdin で整数を読む", code: INPUT, stdin: "7\n" },
+] satisfies [FreespaceTemplate, ...FreespaceTemplate[]];
+
+const CHALLENGES: FreespaceChallenge[] = [
+  { title: "点数を変換する", description: "各点数を 2 倍する処理を、二乗する処理に変更してください。", code: EXAMPLE, expectedOutput: "64, 9, 25" },
+  { title: "2 回以上現れる商品", description: "2 回以上現れる商品だけを表示してください。", code: COLLECTION, expectedOutput: "tea: 2" },
+  { title: "入力された数を三乗する", description: "標準入力の整数を読み取り、三乗を表示してください。",
+    code: INPUT, stdin: "7\n", expectedOutput: "343" },
+];
+
 export default function FreespacePage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🎯</span>
-            <h1 className="text-3xl font-bold text-gray-100">Dartフリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">Dartコードを自由に書いて確認できるフリースペースです</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-teal-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-              シンタックスハイライト対応
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-teal-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-              Tabキーでインデント
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-teal-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-              自由にコードを試せる
-            </div>
-          </div>
-        </div>
-
-        <DartEditor defaultCode={DEFAULT_CODE} height="480px" />
-
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">Dart基本機能</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">変数、リスト、Map、文字列操作、Null安全、switch式などDartの基本機能を自由に試せます。</p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">OOP・モダンDart</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">クラス、sealed class、Records、パターンマッチ、非同期処理などDart 3のモダン機能を確認できます。</p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">注意事項</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">DartPadまたはローカル環境で実行してください。Flutter固有のウィジェットはDartPad（Flutter mode）が必要です。</p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FreespaceShell language="dart" title="Dart フリースペース"
+      description="List・Map・標準入力を使ったコードを試せます。" editor={DartEditor}
+      templates={TEMPLATES} challenges={CHALLENGES} />
   );
 }

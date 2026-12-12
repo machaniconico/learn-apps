@@ -1,3 +1,4 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { KotlinEditor } from "@/components/kotlin-editor";
 
 const DEFAULT_CODE = `// Kotlin FizzBuzz + コレクション操作 + data class
@@ -48,66 +49,44 @@ val length = maybeNull?.length ?: 0
 println("長さ: \$length（nullなら0）")
 `;
 
+const EXAMPLE = `fun main() {
+    val scores = listOf(8, 3, 5)
+    println(scores.map { it * 2 }.joinToString(", "))
+}
+`;
+
+const COLLECTION = `data class Product(val name: String, val count: Int)
+
+fun main() {
+    val stock = listOf(Product("tea", 3), Product("cake", 1))
+    for (item in stock) println("\${item.name}: \${item.count}")
+}
+`;
+
+const INPUT = `fun main() {
+    val number = readLine()?.toIntOrNull() ?: return
+    println(number * 2)
+}
+`;
+
+const TEMPLATES = [
+  { title: "FizzBuzz とデータ操作", code: DEFAULT_CODE },
+  { title: "コレクションを変換する", code: EXAMPLE },
+  { title: "データクラスで在庫を管理", code: COLLECTION },
+  { title: "readLine で整数を読む", code: INPUT, stdin: "7\n" },
+] satisfies [FreespaceTemplate, ...FreespaceTemplate[]];
+
+const CHALLENGES: FreespaceChallenge[] = [
+  { title: "点数の二乗", description: "各点数を 2 倍する処理を、二乗する処理に変更してください。", code: EXAMPLE, expectedOutput: "64, 9, 25" },
+  { title: "在庫を絞り込む", description: "在庫が 2 個以上ある商品だけを表示してください。", code: COLLECTION, expectedOutput: "tea: 3" },
+  { title: "入力された数を三乗する", description: "標準入力の整数を読み取り、三乗を表示してください。",
+    code: INPUT, stdin: "7\n", expectedOutput: "343" },
+];
+
 export default function FreespacePage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🟣</span>
-            <h1 className="text-3xl font-bold text-gray-100">Kotlinフリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">
-            Kotlinコードを自由に書いて実行できるフリースペースです
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-violet-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              ブラウザ上で動作（インストール不要）
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-violet-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Ctrl+Enter で実行
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-violet-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Tabキーでインデント
-            </div>
-          </div>
-        </div>
-
-        {/* Editor */}
-        <KotlinEditor defaultCode={DEFAULT_CODE} height="480px" />
-
-        {/* Tips */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">Kotlin特有の機能</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              val/var、data class、when式、null安全（?.・?:）、文字列テンプレートなどKotlinらしい機能を自由に試せます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">コレクション・高階関数</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              filter・map・fold・groupByなどの高階関数、スコープ関数（let・apply・also）をブラウザ上で確認できます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">注意事項</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ファイルシステムへのアクセスやネットワーク通信はブラウザのセキュリティ制限により一部制限があります。コルーチンの実行環境も制限される場合があります。
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FreespaceShell language="kotlin" title="Kotlin フリースペース"
+      description="コレクション・データクラス・Null 安全な入力を試せます。" editor={KotlinEditor}
+      templates={TEMPLATES} challenges={CHALLENGES} />
   );
 }

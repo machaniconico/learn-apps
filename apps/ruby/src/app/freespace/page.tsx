@@ -1,3 +1,4 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { RubyEditor } from "@/components/ruby-editor";
 
 const DEFAULT_CODE = `# Ruby FizzBuzz & コレクション操作
@@ -37,66 +38,37 @@ words = ["Ruby", "is", "elegant", "and", "powerful"]
 puts words.sort.join(" ")
 `;
 
+const EXAMPLE = `scores = [8, 3, 5]
+puts scores.map { |score| score * 2 }.join(", ")
+`;
+
+const COLLECTION = `counts = Hash.new(0)
+%w[tea cake tea].each { |item| counts[item] += 1 }
+counts.each { |item, count| puts "#{item}: #{count}" }
+`;
+
+const INPUT = `line = gets
+puts Integer(line) * 2 if line
+`;
+
+const TEMPLATES = [
+  { title: "FizzBuzz とデータ操作", code: DEFAULT_CODE },
+  { title: "配列の変換", code: EXAMPLE },
+  { title: "ハッシュで出現回数を数える", code: COLLECTION },
+  { title: "gets で整数を読む", code: INPUT, stdin: "7\n" },
+] satisfies [FreespaceTemplate, ...FreespaceTemplate[]];
+
+const CHALLENGES: FreespaceChallenge[] = [
+  { title: "点数の二乗", description: "各点数を 2 倍する処理を、二乗する処理に変更してください。", code: EXAMPLE, expectedOutput: "64, 9, 25" },
+  { title: "2 回以上現れる商品", description: "2 回以上現れる商品だけを表示してください。", code: COLLECTION, expectedOutput: "tea: 2" },
+  { title: "入力された数を三乗する", description: "標準入力の整数を読み取り、三乗を表示してください。",
+    code: INPUT, stdin: "7\n", expectedOutput: "343" },
+];
+
 export default function FreespacePage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🚀</span>
-            <h1 className="text-3xl font-bold text-gray-100">Rubyフリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">
-            Rubyコードを自由に書いて実行できるフリースペースです
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              ブラウザ上で動作（インストール不要）
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Ctrl+Enter で実行
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Tabキーでインデント
-            </div>
-          </div>
-        </div>
-
-        {/* Editor */}
-        <RubyEditor defaultCode={DEFAULT_CODE} height="480px" />
-
-        {/* Tips */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">基本構文</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              変数宣言、制御構文、メソッド定義、クラスなどRubyの基本的な構文を自由に試せます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">コレクション操作</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              配列、ハッシュ、Enumerableメソッド（map、select、reduceなど）Rubyならではの機能をブラウザ上で確認できます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">注意事項</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ファイルシステムへのアクセスやネットワーク通信はブラウザのセキュリティ制限により一部制限があります。
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FreespaceShell language="ruby" title="Ruby フリースペース"
+      description="配列・ハッシュ・ブロック・標準入力を試せます。" editor={RubyEditor}
+      templates={TEMPLATES} challenges={CHALLENGES} />
   );
 }

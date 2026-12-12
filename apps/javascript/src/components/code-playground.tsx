@@ -1,22 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
-import { oneDark } from "@codemirror/theme-one-dark";
 import { keymap, placeholder as cmPlaceholder } from "@codemirror/view";
-import { indentWithTab } from "@codemirror/commands";
+import { indentWithTab, isolateHistory } from "@codemirror/commands";
+import { openSearchPanel } from "@codemirror/search";
 import { linter, type Diagnostic } from "@codemirror/lint";
+import { DRAFT_SAVE_DELAY, editorDraftKey, hashEditorCode, readEditorDraft, writeEditorDraft } from "@learn-apps/shared/lib/editor-storage";
+import { FORMAT_LABEL, formatEditor } from "@learn-apps/shared/lib/editor-format";
+import { editorColors, editorThemeExtension } from "@learn-apps/shared/lib/editor-theme";
+import { useDocumentTheme } from "@learn-apps/shared/lib/use-document-theme";
+import { JAPANESE_PHRASES } from "@learn-apps/shared/lib/editor-phrases";
+import { checkFullWidthChars } from "@learn-apps/shared/lib/lint";
+import { decodeSharedCode } from "@learn-apps/shared/lib/url-share";
+import { createPreviewDocument, parsePlaygroundCode, readConsoleEntry, type ConsoleEntry, type PlaygroundCode } from "../lib/playground-preview";
 import { ExportMenu } from "./export-menu";
+import { PlaygroundWorkspace, playgroundButton, type PlaygroundTemplate } from "./playground-workspace";
 
 interface CodePlaygroundProps {
   defaultHtml?: string;
   defaultCss?: string;
   defaultJs?: string;
   mode?: "html" | "css" | "javascript" | "all";
+  storageKey?: string;
+  templates?: readonly PlaygroundTemplate[];
 }
 
 type TabKey = "html" | "css" | "js";
@@ -26,53 +37,6 @@ interface LintMessage {
   col: number;
   message: string;
   type: "error" | "warning";
-}
-
-function createPreviewDocument({
-  html: htmlCode,
-  css: cssCode,
-  js: jsCode,
-  playgroundId,
-}: {
-  html: string;
-  css: string;
-  js: string;
-  playgroundId: string;
-}) {
-  return `<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  padding: 16px;
-  margin: 0;
-  background: #ffffff;
-  color: #111827;
-}
-${cssCode}
-</style>
-</head>
-<body>
-${htmlCode}
-<script>
-(() => {
-  const source = "playground";
-  const id = ${JSON.stringify(playgroundId)};
-  window.addEventListener("error", (e) => {
-    window.parent.postMessage({ source, id, type: "error", message: e.message, line: e.lineno }, "*");
-  });
-  try {
-${jsCode}
-  } catch(e) {
-    window.parent.postMessage({ source, id, type: "error", message: e.name + ": " + e.message }, "*");
-  }
-})();
-</script>
-</body>
-</html>`;
 }
 
 function getTabInfo(tab: TabKey) {
@@ -740,6 +704,12 @@ function createLinter(tab: TabKey, onProblems: (msgs: LintMessage[]) => void) {
       messages = lintJs(code);
     }
 
+    if (tab !== "html") {
+      messages.push(...checkFullWidthChars(code, {
+        lineCommentPrefixes: tab === "js" ? ["//"] : [],
+        blockCommentPairs: [["/*", "*/"]],
+      }));
+    }
     onProblems(messages);
 
     const diagnostics: Diagnostic[] = [];
@@ -759,339 +729,443 @@ function createLinter(tab: TabKey, onProblems: (msgs: LintMessage[]) => void) {
   });
 }
 
-export function CodePlayground({
-  defaultHtml = "<h1>Hello World</h1>",
-  defaultCss = "",
-  defaultJs = "",
-  mode = "all",
-}: CodePlaygroundProps) {
-  const editorContainerRef = useRef<HTMLDivElement>(null);
-  const editorViewRef = useRef<EditorView | null>(null);
-  const [playgroundId] = useState(() => `pg-${Math.random().toString(36).slice(2, 8)}`);
+const TAB_KEYS = ["html", "css", "js"] as const;
+const PREVIEW_WIDTHS = [
+  { label: "Mobile 375px", width: "375px" },
+  { label: "Tablet 768px", width: "768px" },
+  { label: "100%", width: "100%" },
+] as const;
+const PREVIEW_DELAY_MS = 600;
+const CONSOLE_LIMIT = 200;
+const FONT_SIZES = [12, 14, 16, 18];
+const toolbarButton = `${playgroundButton} shrink-0 whitespace-nowrap max-sm:px-1.5 max-sm:text-xs`;
 
-  const [htmlCode, setHtmlCode] = useState(defaultHtml);
-  const [cssCode, setCssCode] = useState(defaultCss);
-  const [jsCode, setJsCode] = useState(defaultJs);
-  const [activeTab, setActiveTab] = useState<TabKey>(
-    mode === "css" ? "css" : mode === "javascript" ? "js" : "html"
-  );
-  const [previewKey, setPreviewKey] = useState(0);
-  const [copyStatus, setCopyStatus] = useState<"idle" | "done">("idle");
-  const [jsErrors, setJsErrors] = useState<string[]>([]);
-  const [problems, setProblems] = useState<LintMessage[]>([]);
+const editorTheme = EditorView.theme({
+  "&": { height: "320px" },
+  ".cm-content": { fontFamily: "ui-monospace, monospace", lineHeight: "1.6", padding: "8px 0" },
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 8px 0 12px" },
+  ".cm-scroller": { overflow: "auto" },
+});
+const textSize = (size: number) => EditorView.theme({ "&": { fontSize: `${size}px` } });
+const hint = (enabled: boolean, code: string) => enabled && code ? cmPlaceholder(code) : [];
+const wrapping = (enabled: boolean) => enabled ? EditorView.lineWrapping : [];
+
+interface EditorTabState {
+  state: EditorState;
+  scroll?: ReturnType<EditorView["scrollSnapshot"]>;
+}
+
+export function CodePlayground(props: CodePlaygroundProps) {
+  const { defaultHtml = "<h1>Hello World</h1>", defaultCss = "", defaultJs = "", mode = "all", storageKey } = props;
+  const key = JSON.stringify([mode, storageKey, defaultHtml, defaultCss, defaultJs]);
+  return <PlaygroundSession key={key} mode={mode} storageKey={storageKey} templates={props.templates}
+    defaultHtml={defaultHtml} defaultCss={defaultCss} defaultJs={defaultJs} />;
+}
+
+function PlaygroundSession({
+  defaultHtml, defaultCss, defaultJs, mode, storageKey, templates,
+}: Required<Pick<CodePlaygroundProps, "defaultHtml" | "defaultCss" | "defaultJs" | "mode">> &
+  Pick<CodePlaygroundProps, "storageKey" | "templates">) {
+  const id = useId();
+  const isLight = useDocumentTheme() === "light";
+  const defaults = useMemo(() => ({ html: defaultHtml, css: defaultCss, js: defaultJs }), [defaultHtml, defaultCss, defaultJs]);
+  const defaultsHash = useMemo(() => hashEditorCode(JSON.stringify(defaults)), [defaults]);
+  const draftBase = `${mode}:${defaultsHash}`;
+  const initialTab = mode === "css" ? "css" : mode === "javascript" ? "js" : "html";
+  const tabs: readonly TabKey[] = mode === "all" ? TAB_KEYS : [initialTab];
+  const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
+  const [code, setCode] = useState(defaults);
+  const codeRef = useRef(defaults);
+  const activeTabRef = useRef<TabKey>(initialTab);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const settingsRef = useRef<HTMLDetailsElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView>(null);
+  const statesRef = useRef<Record<TabKey, EditorTabState>>(null);
+  const compartments = useMemo(() => ({ hint: new Compartment(), font: new Compartment(), wrap: new Compartment(), theme: new Compartment() }), []);
   const [showHint, setShowHint] = useState(true);
-
-  const codeRef = useRef({ html: defaultHtml, css: defaultCss, js: defaultJs });
-
-  useEffect(() => {
-    codeRef.current = { html: htmlCode, css: cssCode, js: jsCode };
-  }, [htmlCode, cssCode, jsCode]);
-
-  // Listen for JS runtime errors from iframe
-  useEffect(() => {
-    const handleMessage = (e: MessageEvent) => {
-      if (e.data?.source === "playground" && e.data?.id === playgroundId && e.data?.type === "error") {
-        setJsErrors((prev) => [...prev.slice(-4), e.data.message]);
-      }
-    };
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, [playgroundId]);
-
-  const tabs: TabKey[] = [];
-  if (mode === "all" || mode === "html") tabs.push("html");
-  if (mode === "all" || mode === "css") tabs.push("css");
-  if (mode === "all" || mode === "javascript") tabs.push("js");
-
-  const activeCode = activeTab === "html" ? htmlCode : activeTab === "css" ? cssCode : jsCode;
-  const tabInfo = getTabInfo(activeTab);
-
-  const previewDocument = createPreviewDocument({
-    html: htmlCode,
-    css: cssCode,
-    js: jsCode,
-    playgroundId: playgroundId,
-  });
+  const [fontSize, setFontSize] = useState(14);
+  const [wrap, setWrap] = useState(true);
+  const [problems, setProblems] = useState<LintMessage[]>([]);
+  const [copyStatus, setCopyStatus] = useState("");
+  const [draftNotice, setDraftNotice] = useState("");
+  const [ready, setReady] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [awaitingRun, setAwaitingRun] = useState(false);
+  const [autoRun, setAutoRun] = useState(true);
+  const [composing, setComposing] = useState(false);
+  const [preview, setPreview] = useState<{ id: number; document: string }>();
+  const lastRunCode = useRef<PlaygroundCode>(null);
+  const runId = useRef(0);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [width, setWidth] = useState<(typeof PREVIEW_WIDTHS)[number]["width"]>("100%");
+  const [consoleOpen, setConsoleOpen] = useState(true);
+  const [logs, setLogs] = useState<(ConsoleEntry & { sequence: number })[]>([]);
+  const logSequence = useRef(0);
+  const draft = useRef({ key: "", saved: JSON.stringify(defaults), ready: false, detached: false });
 
   const runCode = useCallback(() => {
-    setJsErrors([]);
-    setPreviewKey((k) => k + 1);
-  }, []);
+    if (!draft.current.ready || viewRef.current?.composing) return;
+    const current = codeRef.current;
+    const nextRun = ++runId.current;
+    lastRunCode.current = current;
+    setAwaitingRun(false);
+    setLogs([]);
+    setPreview({ id: nextRun, document: createPreviewDocument(current, id, nextRun) });
+  }, [id]);
 
-  const resetCode = useCallback(() => {
-    setHtmlCode(defaultHtml);
-    setCssCode(defaultCss);
-    setJsCode(defaultJs);
-    setJsErrors([]);
-    setPreviewKey((k) => k + 1);
-  }, [defaultHtml, defaultCss, defaultJs]);
-
-  const clearCode = useCallback(() => {
-    if (activeTab === "html") setHtmlCode("");
-    else if (activeTab === "css") setCssCode("");
-    else setJsCode("");
-  }, [activeTab]);
-
-  const copyCode = useCallback(async () => {
-    const code = activeTab === "html" ? codeRef.current.html : activeTab === "css" ? codeRef.current.css : codeRef.current.js;
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopyStatus("done");
-      setTimeout(() => setCopyStatus("idle"), 1500);
-    } catch {
-      // silent fail
+  useLayoutEffect(() => {
+    if (!containerRef.current) return;
+    function runShortcut() {
+      runCode();
+      return true;
     }
-  }, [activeTab]);
-
-  // Create/recreate editor when tab changes
-  useEffect(() => {
-    const container = editorContainerRef.current;
-    if (!container) return;
-
-    if (editorViewRef.current) {
-      editorViewRef.current.destroy();
-      editorViewRef.current = null;
+    function makeState(tab: TabKey): EditorTabState {
+      return { state: EditorState.create({
+        doc: defaults[tab],
+        extensions: [
+          basicSetup, getLanguageExtension(tab), compartments.theme.of(editorThemeExtension(false)), editorTheme, JAPANESE_PHRASES,
+          EditorView.contentAttributes.of({ "aria-label": `${getTabInfo(tab).label} エディタ` }),
+          compartments.hint.of(hint(true, defaults[tab])),
+          compartments.font.of(textSize(14)),
+          compartments.wrap.of(wrapping(true)),
+          createLinter(tab, setProblems),
+          Prec.high(keymap.of([
+            { key: "Ctrl-Enter", run: runShortcut },
+            { key: "Mod-Enter", run: runShortcut },
+            { key: "Shift-Alt-f", run: (view) => formatEditor(view, tab) },
+            indentWithTab,
+          ])),
+          EditorView.domEventObservers({
+            compositionstart: () => setComposing(true),
+            compositionend: () => setComposing(false),
+          }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged) return;
+            const next = { ...codeRef.current, [tab]: update.state.doc.toString() };
+            codeRef.current = next;
+            setCode(next);
+          }),
+        ],
+      }) };
     }
-
-    const setCode = activeTab === "html" ? setHtmlCode : activeTab === "css" ? setCssCode : setJsCode;
-    const initialCode = activeTab === "html" ? codeRef.current.html : activeTab === "css" ? codeRef.current.css : codeRef.current.js;
-
-    const updateListener = EditorView.updateListener.of((update) => {
-      if (update.docChanged) {
-        setCode(update.state.doc.toString());
-      }
-    });
-
-    const runKeymap = keymap.of([
-      {
-        key: "Mod-Enter",
-        run: () => {
-          setJsErrors([]);
-          setPreviewKey((k) => k + 1);
-          return true;
-        },
-      },
-      indentWithTab,
-    ]);
-
-    const editorTheme = EditorView.theme({
-      "&": {
-        fontSize: "14px",
-        minHeight: "300px",
-      },
-      ".cm-content": {
-        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-        lineHeight: "1.6",
-        padding: "8px 0",
-      },
-      ".cm-gutters": {
-        backgroundColor: "#0d1117",
-        borderRight: "1px solid #21262d",
-      },
-      ".cm-lineNumbers .cm-gutterElement": {
-        padding: "0 8px 0 16px",
-      },
-      "&.cm-focused": {
-        outline: "none",
-      },
-      ".cm-scroller": {
-        overflow: "auto",
-      },
-      ".cm-diagnostic-error": {
-        borderLeft: "3px solid #f85149",
-        backgroundColor: "rgba(248, 81, 73, 0.1)",
-        padding: "2px 8px",
-      },
-      ".cm-diagnostic-warning": {
-        borderLeft: "3px solid #d29922",
-        backgroundColor: "rgba(210, 153, 34, 0.1)",
-        padding: "2px 8px",
-      },
-      ".cm-lint-marker-error": {
-        content: "'●'",
-      },
-    });
-
-    const placeholderForTab =
-      activeTab === "html" ? defaultHtml : activeTab === "css" ? defaultCss : defaultJs;
-
-    const state = EditorState.create({
-      doc: initialCode,
-      extensions: [
-        basicSetup,
-        getLanguageExtension(activeTab),
-        createLinter(activeTab, setProblems),
-        oneDark,
-        editorTheme,
-        updateListener,
-        runKeymap,
-        EditorView.lineWrapping,
-        ...(showHint ? [cmPlaceholder(placeholderForTab)] : []),
-      ],
-    });
-
-    const view = new EditorView({
-      state,
-      parent: container,
-    });
-
-    editorViewRef.current = view;
-
+    const states = { html: makeState("html"), css: makeState("css"), js: makeState("js") };
+    const view = new EditorView({ state: states[initialTab].state, parent: containerRef.current });
+    statesRef.current = states;
+    viewRef.current = view;
     return () => {
       view.destroy();
-      editorViewRef.current = null;
+      viewRef.current = null;
+      statesRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, showHint]);
+  }, [compartments, defaults, initialTab, runCode]);
 
-  // Sync editor content when reset
-  useEffect(() => {
-    const view = editorViewRef.current;
-    if (!view) return;
-
-    const currentDoc = view.state.doc.toString();
-    if (currentDoc !== activeCode) {
-      view.dispatch({
-        changes: { from: 0, to: currentDoc.length, insert: activeCode },
-      });
+  useLayoutEffect(() => {
+    const view = viewRef.current;
+    const states = statesRef.current;
+    if (!view || !states) return;
+    for (const tab of TAB_KEYS) {
+      const effects = [
+        compartments.hint.reconfigure(hint(showHint, defaults[tab])),
+        compartments.font.reconfigure(textSize(fontSize)),
+        compartments.wrap.reconfigure(wrapping(wrap)),
+        compartments.theme.reconfigure(editorThemeExtension(isLight)),
+      ];
+      if (tab === activeTabRef.current) view.dispatch({ effects });
+      else states[tab].state = states[tab].state.update({ effects }).state;
     }
-  }, [activeCode]);
+  }, [compartments, defaults, fontSize, isLight, showHint, wrap]);
 
+  function switchTab(tab: TabKey) {
+    const view = viewRef.current;
+    const states = statesRef.current;
+    const previous = activeTabRef.current;
+    if (!view || !states || tab === previous || view.composing) return;
+    states[previous] = { state: view.state, scroll: view.scrollSnapshot() };
+    activeTabRef.current = tab;
+    setActiveTab(tab);
+    setProblems([]);
+    view.setState(states[tab].state);
+    const scroll = states[tab].scroll;
+    if (scroll) view.dispatch({ effects: scroll });
+  }
+
+  const applyCode = useCallback((next: PlaygroundCode) => {
+    const view = viewRef.current;
+    const states = statesRef.current;
+    if (!view || !states) return;
+    const normalized = { ...next };
+    for (const tab of TAB_KEYS) {
+      const slot = states[tab];
+      const active = tab === activeTabRef.current;
+      const state = active ? view.state : slot.state;
+      const insert = state.toText(next[tab]);
+      normalized[tab] = insert.toString();
+      if (state.doc.eq(insert)) continue;
+      const transaction = state.update({
+        changes: { from: 0, to: state.doc.length, insert },
+        annotations: isolateHistory.of("full"),
+      });
+      if (active) view.dispatch(transaction);
+      else states[tab] = { state: transaction.state };
+    }
+    if (TAB_KEYS.every((tab) => codeRef.current[tab] === normalized[tab])) return;
+    codeRef.current = normalized;
+    setCode(normalized);
+  }, []);
+
+  const saveDraft = useCallback(() => {
+    const session = draft.current;
+    if (!session.ready || session.detached) return;
+    const next = JSON.stringify(codeRef.current);
+    if (next === session.saved) return;
+    const status = writeEditorDraft(session.key, { v: 1, code: next, stdin: "", baseHash: defaultsHash, updatedAt: Date.now() });
+    if (status === "saved") session.saved = next;
+    else setDraftNotice("下書きを自動保存できませんでした。");
+  }, [defaultsHash]);
+
+  useEffect(() => {
+    let disposed = false;
+    let request = 0;
+    const session = draft.current;
+    const peers = storageKey ? [] : Array.from(document.querySelectorAll<HTMLElement>("[data-playground-draft]"))
+      .filter((element) => element.dataset.playgroundDraft === draftBase);
+    const ordinal = peers.findIndex((element) => element === rootRef.current);
+    session.key = editorDraftKey("javascript", storageKey ?? `${window.location.pathname}:${draftBase}:${ordinal}`);
+    const restored = parsePlaygroundCode(readEditorDraft(session.key)?.code ?? null);
+    if (restored) {
+      applyCode(restored);
+      session.saved = JSON.stringify(codeRef.current);
+      setDraftNotice("下書きを復元しました。");
+    }
+
+    async function loadHash() {
+      const current = ++request;
+      const hash = window.location.hash;
+      if (storageKey && hash.startsWith("#code=")) {
+        saveDraft();
+        session.ready = false;
+        setReady(false);
+        setAutoRun(false);
+        setAwaitingRun(true);
+        setPreview(undefined);
+        setLogs([]);
+        runId.current++;
+        lastRunCode.current = null;
+        const payload = await decodeSharedCode(hash);
+        if (disposed || current !== request || window.location.hash !== hash) return;
+        const next = payload?.lang === "javascript" ? parsePlaygroundCode(payload.code) : null;
+        if (next) {
+          session.detached = true;
+          setShared(true);
+          setDraftNotice("");
+          applyCode(next);
+        } else {
+          setDraftNotice("共有リンクを読み込めませんでした。");
+        }
+      }
+      session.ready = true;
+      setReady(true);
+    }
+
+    void loadHash();
+    window.addEventListener("hashchange", loadHash);
+    window.addEventListener("pagehide", saveDraft);
+    return () => {
+      disposed = true;
+      window.removeEventListener("hashchange", loadHash);
+      window.removeEventListener("pagehide", saveDraft);
+      saveDraft();
+    };
+  }, [applyCode, draftBase, saveDraft, storageKey]);
+
+  useEffect(() => {
+    if (!ready || shared || composing) return;
+    const timer = window.setTimeout(saveDraft, DRAFT_SAVE_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [code, composing, ready, saveDraft, shared]);
+
+  useEffect(() => {
+    if (!ready || !autoRun || awaitingRun || composing || lastRunCode.current === code) return;
+    const timer = window.setTimeout(() => {
+      if (codeRef.current === code && lastRunCode.current !== code) runCode();
+    }, PREVIEW_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoRun, awaitingRun, code, composing, ready, runCode]);
+
+  useEffect(() => {
+    const receive = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      const entry = readConsoleEntry(event.data, id, runId.current);
+      if (!entry) return;
+      const sequence = ++logSequence.current;
+      setLogs((previous) => [...previous.slice(-(CONSOLE_LIMIT - 1)), { ...entry, sequence }]);
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [id]);
+
+  function returnToDraft() {
+    const url = new URL(window.location.href);
+    if (url.hash.startsWith("#code=")) {
+      url.hash = "";
+      window.history.replaceState(window.history.state, "", url);
+    }
+    runId.current++;
+    lastRunCode.current = null;
+    setPreview(undefined);
+    setLogs([]);
+    draft.current.detached = false;
+    setShared(false);
+    setAwaitingRun(false);
+    applyCode(parsePlaygroundCode(readEditorDraft(draft.current.key)?.code ?? null) ?? defaults);
+    draft.current.saved = JSON.stringify(codeRef.current);
+    setDraftNotice("下書きに戻りました。");
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(codeRef.current[activeTabRef.current]);
+      setCopyStatus("コードをコピーしました。");
+    } catch {
+      setCopyStatus("コードをコピーできませんでした。");
+    }
+  }
+
+  const filename = getTabInfo(activeTab).filename;
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-700 bg-gray-950 shadow-lg">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-700 bg-gray-900/90 px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1">
+    <div ref={rootRef} data-playground-draft={storageKey ? undefined : draftBase} style={editorColors(isLight)} className="playground overflow-hidden rounded-xl border border-[color:var(--editor-border)] bg-[var(--editor-surface)]">
+      {templates && <PlaygroundWorkspace code={code} templates={templates} ready={ready && !composing} onLoad={applyCode} />}
+      <div className="flex items-center justify-between gap-1 border-b border-[color:var(--editor-border)] bg-[var(--editor-panel)] px-2 py-2 sm:gap-2 sm:px-3">
+        {tabs.length > 1 && (
+          <select aria-label="編集する言語" value={activeTab} disabled={!ready || composing}
+            className={`${playgroundButton} min-w-0 bg-[var(--editor-panel)] px-1 sm:hidden`}
+            onChange={(event) => switchTab(event.target.value as TabKey)}>
+            {tabs.map((tab) => <option key={tab} value={tab}>{getTabInfo(tab).label}</option>)}
+          </select>
+        )}
+        <div role="group" aria-label="編集する言語" className={tabs.length > 1 ? "hidden gap-1 sm:flex" : "flex min-w-0"}>
           {tabs.map((tab) => {
             const info = getTabInfo(tab);
-            const isActive = activeTab === tab;
             return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "border-gray-600 bg-gray-800 text-gray-100"
-                    : "border-transparent text-gray-400 hover:border-gray-700 hover:bg-gray-900 hover:text-gray-200"
-                }`}
-              >
-                <span className={`h-2 w-2 rounded-full ${info.accent}`} />
+              <button key={tab} type="button" aria-pressed={activeTab === tab} disabled={!ready}
+                className={`${playgroundButton} inline-flex items-center gap-2`} onClick={() => switchTab(tab)}>
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${info.accent}`} />
                 {info.label}
               </button>
             );
           })}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-xs text-gray-500 md:inline">
-            Tab でインデント / Ctrl(Cmd)+Enter で再実行
-          </span>
-          <button
-            type="button"
-            onClick={copyCode}
-            className="rounded-md border border-gray-700 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-gray-500 hover:bg-gray-800"
-          >
-            {copyStatus === "done" ? "コピー済み" : "コピー"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowHint((v) => !v)}
-            className="rounded-md border border-gray-700 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-gray-500 hover:bg-gray-800"
-            title={`ヒント: ${showHint ? "ON" : "OFF"}`}
-          >
-            💡 {showHint ? "ON" : "OFF"}
-          </button>
-          <button
-            type="button"
-            onClick={resetCode}
-            className="rounded-md border border-gray-700 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-gray-500 hover:bg-gray-800"
-          >
-            リセット
-          </button>
-          <button
-            type="button"
-            onClick={clearCode}
-            className="rounded-md border border-gray-700 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-gray-500 hover:bg-gray-800"
-          >
-            全消去
-          </button>
-          <button
-            type="button"
-            onClick={runCode}
-            className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
-          >
-            実行
-          </button>
-          <ExportMenu html={htmlCode} css={cssCode} js={jsCode} />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <label className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-xs text-[color:var(--editor-text)] sm:gap-2 sm:text-sm">
+            <input type="checkbox" checked={autoRun} disabled={!ready || awaitingRun}
+              onChange={(event) => setAutoRun(event.target.checked)} />
+            自動実行
+          </label>
+          <button type="button" className="min-h-11 cursor-pointer rounded-md bg-emerald-700 px-2 text-sm sm:px-4 font-semibold text-neutral-50 hover:bg-emerald-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white disabled:opacity-50"
+            disabled={!ready || composing} onClick={runCode}>▶ 実行</button>
+          <ExportMenu html={code.html} css={code.css} js={code.js} />
         </div>
       </div>
-
-      {/* Editor + Preview */}
-      <div className="grid md:grid-cols-2">
-        {/* Editor + Problems */}
-        <div className="bg-[#0d1117] border-r border-gray-700 flex flex-col">
-          <div className="flex items-center justify-between border-b border-gray-800 px-4 py-2">
-            <span className="text-xs font-mono text-slate-400">{tabInfo.filename}</span>
-            {problems.length > 0 && (
-              <span className="text-xs font-mono text-red-400">
-                {problems.filter((p) => p.type === "error").length} errors, {problems.filter((p) => p.type === "warning").length} warnings
-              </span>
-            )}
+      {(awaitingRun || shared) && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-amber-600 bg-[var(--editor-panel)] px-3 py-2 text-sm text-[color:var(--editor-text)]">
+          <p role="status">{awaitingRun ? (shared
+            ? "共有コードを読み込みました。内容を確認してから「実行」を押してください。"
+            : ready ? "コードを確認してから「実行」を押してください。" : "共有リンクを読み込み中です。")
+            : "共有コードを編集中です。下書きは別に保存されています。"}</p>
+          {shared && <button type="button" disabled={!ready} className={playgroundButton} onClick={returnToDraft}>下書きに戻る</button>}
+        </div>
+      )}
+      {draftNotice && <p role="status" className="border-b border-[color:var(--editor-border)] px-3 py-2 text-sm text-[color:var(--editor-text)]">{draftNotice}</p>}
+      <div className="grid lg:grid-cols-2">
+        <section aria-label="コード編集" className="min-w-0 border-b border-[color:var(--editor-border)] lg:border-r lg:border-b-0">
+          <div className="playground-editor-toolbar relative flex min-w-0 items-center gap-1 border-b border-[color:var(--editor-border)] px-2 py-2 sm:gap-2 sm:px-3">
+            <span className="mr-auto min-w-0 truncate font-mono text-xs text-[color:var(--editor-muted)]" title={filename}>{filename}</span>
+            <button type="button" className={toolbarButton} disabled={!ready}
+              onClick={() => { if (viewRef.current) openSearchPanel(viewRef.current); }}>検索・置換</button>
+            <button type="button" className={toolbarButton} disabled={!ready} onClick={copyCode}>コピー</button>
+            <details ref={settingsRef} className="playground-settings"
+              onKeyDown={(event) => {
+                if (event.key !== "Escape" || !event.currentTarget.open) return;
+                event.preventDefault();
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }}>
+              <summary className={`${toolbarButton} flex items-center`}>編集設定</summary>
+              <div className="flex flex-wrap gap-2 rounded-md border border-[color:var(--editor-border)] bg-[var(--editor-panel)] p-2">
+                <button type="button" className={playgroundButton} disabled={!ready || composing} onClick={() => {
+                  const view = viewRef.current;
+                  if (view && formatEditor(view, activeTab)) {
+                    if (settingsRef.current) settingsRef.current.open = false;
+                    view.focus();
+                  }
+                }}>{FORMAT_LABEL}</button>
+                <button type="button" className={playgroundButton} disabled={!ready} aria-pressed={showHint} onClick={() => setShowHint(!showHint)}>ヒント</button>
+                <button type="button" className={playgroundButton} disabled={!ready} aria-pressed={wrap} onClick={() => setWrap(!wrap)}>折り返し</button>
+                <label className="flex items-center gap-1 px-1 text-sm text-[color:var(--editor-text)]">
+                  文字サイズ
+                  <select className="min-h-11 rounded border border-[color:var(--editor-border)] bg-[var(--editor-panel)] text-[color:var(--editor-text)]" value={fontSize}
+                    onChange={(event) => setFontSize(Number(event.target.value))}>
+                    {FONT_SIZES.map((size) => <option key={size} value={size}>{size}px</option>)}
+                  </select>
+                </label>
+                <button type="button" className={playgroundButton} disabled={!ready || composing} onClick={() => applyCode(defaults)}>リセット</button>
+                <button type="button" className={playgroundButton} disabled={!ready || composing} onClick={() => applyCode({ ...codeRef.current, [activeTab]: "" })}>全消去</button>
+              </div>
+            </details>
           </div>
-          <div ref={editorContainerRef} className="min-h-[300px] overflow-auto flex-1" />
-
-          {/* Problems Panel (VS Code style) */}
-          {(problems.length > 0 || jsErrors.length > 0) && (
-            <div className="border-t border-gray-800 bg-[#0d1117]">
-              <div className="flex items-center gap-2 border-b border-gray-800 px-4 py-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Problems</span>
-                <span className="text-[11px] rounded-full bg-red-500/20 text-red-400 px-1.5 py-0.5 font-mono">
-                  {problems.length + jsErrors.length}
-                </span>
-              </div>
-              <div className="max-h-[140px] overflow-auto px-2 py-1.5 font-mono text-xs">
-                {problems.map((p, i) => (
-                  <div key={`lint-${i}`} className="flex items-start gap-2 py-1 px-2 rounded hover:bg-slate-800/50">
-                    <span className={`shrink-0 mt-0.5 ${p.type === "error" ? "text-red-400" : "text-amber-400"}`}>
-                      {p.type === "error" ? "●" : "▲"}
-                    </span>
-                    <span className="text-slate-300 flex-1">{p.message}</span>
-                    <span className="text-slate-600 shrink-0">[Ln {p.line}, Col {p.col}]</span>
-                  </div>
+          <p role="status" className="sr-only">{copyStatus}</p>
+          <div ref={containerRef} inert={!ready} className="bg-[var(--editor-surface)]" />
+          {problems.length > 0 && (
+            <div className="border-t border-[color:var(--editor-border)] px-3 py-2">
+              <h3 className="text-sm font-semibold text-[color:var(--editor-text)]">問題 {problems.length} 件</h3>
+              <ul tabIndex={0} aria-label="問題の一覧" className="mt-1 max-h-32 space-y-1 overflow-auto text-xs text-[color:var(--editor-text)]">
+                {problems.map((problem, index) => (
+                  <li key={index} className="break-words">{problem.line}:{problem.col} {problem.type === "error" ? "エラー" : "警告"} {problem.message}</li>
                 ))}
-                {jsErrors.map((err, i) => (
-                  <div key={`js-${i}`} className="flex items-start gap-2 py-1 px-2 rounded hover:bg-slate-800/50">
-                    <span className="shrink-0 mt-0.5 text-red-400">●</span>
-                    <span className="text-slate-300 flex-1">{err}</span>
-                    <span className="text-slate-600 shrink-0">[Runtime]</span>
-                  </div>
-                ))}
-              </div>
+              </ul>
             </div>
           )}
-        </div>
-
-        {/* Preview */}
-        <div className="flex min-h-[300px] flex-col bg-white">
-          <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-red-400" />
-              <span className="h-3 w-3 rounded-full bg-amber-400" />
-              <span className="h-3 w-3 rounded-full bg-emerald-400" />
-              <span className="ml-2 text-xs font-medium text-gray-500">preview.local</span>
+        </section>
+        <section aria-label="プレビューとコンソール" className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--editor-border)] bg-[var(--editor-panel)] px-3 py-2">
+            <h3 className="text-sm font-semibold text-[color:var(--editor-text)]">プレビュー</h3>
+            <div role="group" aria-label="プレビュー幅" className="flex flex-wrap gap-1">
+              {PREVIEW_WIDTHS.map((preset) => (
+                <button key={preset.width} type="button" className={playgroundButton}
+                  aria-pressed={width === preset.width} onClick={() => setWidth(preset.width)}>{preset.label}</button>
+              ))}
             </div>
-            <span className="text-xs text-gray-400">Live Preview</span>
           </div>
-          <iframe
-            key={previewKey}
-            srcDoc={previewDocument}
-            className="min-h-[260px] w-full flex-1 border-0 bg-white"
-            sandbox="allow-scripts"
-            title="プレビュー"
-          />
-
-        </div>
+          <div className="overflow-x-auto bg-[var(--editor-bar)]">
+            {preview ? <iframe ref={iframeRef} key={preview.id} srcDoc={preview.document} style={{ width }}
+              className="mx-auto block h-72 max-w-none border-0 bg-white" sandbox="allow-scripts" title="プレビュー" />
+              : <p className="grid h-72 place-items-center px-4 text-center text-sm text-[color:var(--editor-text)]">
+                {ready ? "「実行」を押すとプレビューを表示します。" : "プレビューを準備しています。"}
+              </p>}
+          </div>
+          <div className="border-t border-[color:var(--editor-border)] bg-[var(--editor-panel)] px-3 py-1">
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" className={playgroundButton} aria-expanded={consoleOpen} aria-controls={`${id}-console`}
+                onClick={() => setConsoleOpen(!consoleOpen)}>
+                Console <span className="ml-1 rounded-full bg-[var(--editor-bar)] px-1.5 tabular-nums">{logs.length}</span>
+              </button>
+              <button type="button" className={playgroundButton} disabled={logs.length === 0} onClick={() => setLogs([])}>クリア</button>
+            </div>
+            <div id={`${id}-console`} hidden={!consoleOpen}>
+              {logs.length === 0 ? <p className="py-2 text-xs text-[color:var(--editor-muted)]">ログはありません。</p> : (
+                <ol tabIndex={0} aria-label="コンソールログ" className="max-h-40 overflow-auto py-1 font-mono text-xs">
+                  {logs.map(({ sequence, type, level, args, line }) => (
+                    <li key={sequence} data-level={level} className="playground-log flex gap-2 border-t border-[color:var(--editor-border)] py-1.5 text-[color:var(--editor-text)]">
+                      <span className="shrink-0 font-semibold">{type === "unhandledrejection" ? "promise" : level}</span>
+                      <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{args.join(" ")}{line ? ` (行 ${line})` : ""}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

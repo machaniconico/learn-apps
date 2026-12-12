@@ -2,14 +2,15 @@
 
 import { useMemo } from "react";
 import { javascript } from "@codemirror/lang-javascript";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintRuby } from "../lib/linter";
 
-interface RubyEditorProps {
+type RubyEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
+
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["#"], blockCommentPairs: [] };
+const SYMBOL_SNIPPETS = ["{}", "()", "[]", "|n|", "#{ }", ":", "=>", "==", "!=", "&&", "||"];
 
 const DEFAULT_CODE = `# Rubyコードを確認してみましょう！
 
@@ -27,7 +28,8 @@ puts squares.inspect
 export function RubyEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: RubyEditorProps) {
   const languageExtensions = useMemo(() => [javascript()], []);
 
@@ -39,11 +41,12 @@ export function RubyEditor({
       accentButtonClass="bg-red-600 hover:bg-red-500 disabled:bg-red-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintRuby}
-      commentOptions={{ lineCommentPrefixes: ["#"], blockCommentPairs: [] }}
-      symbolSnippets={["{}", "()", "[]", "|n|", "#{ }", ":", "=>", "==", "!=", "&&", "||"]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

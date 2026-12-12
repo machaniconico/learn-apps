@@ -1,91 +1,88 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { PythonPlayground } from "@/components/python-playground";
 
-const DEFAULT_CODE = `# フィボナッチ数列を生成する関数
-def fibonacci(n):
-    """n番目までのフィボナッチ数列を返す"""
-    if n <= 0:
-        return []
-    elif n == 1:
-        return [0]
+const templates: [FreespaceTemplate, ...FreespaceTemplate[]] = [
+  {
+    title: "フィボナッチ数列",
+    code: `def fibonacci(count):
+    a, b = 0, 1
+    for _ in range(count):
+        yield a
+        a, b = b, a + b
 
-    fib = [0, 1]
-    for i in range(2, n):
-        fib.append(fib[i-1] + fib[i-2])
-    return fib
+print(list(fibonacci(15)))
+`,
+  },
+  {
+    title: "標準入力から数値を読む",
+    stdin: "3 5 8\n",
+    code: `numbers = list(map(int, input().split()))
+print(f"合計: {sum(numbers)}")
+print(f"平均: {sum(numbers) / len(numbers):.1f}")
+`,
+  },
+  {
+    title: "辞書で売上を集計",
+    code: `from collections import defaultdict
 
-# 最初の15個を表示
-result = fibonacci(15)
-print("フィボナッチ数列（最初の15個）:")
-print(result)
-print()
+sales = [("りんご", 120), ("バナナ", 90), ("りんご", 240)]
+totals = defaultdict(int)
+for fruit, price in sales:
+    totals[fruit] += price
 
-# 各数とその二乗を表示
-print("番号  数値    二乗")
-print("-" * 25)
-for i, num in enumerate(result):
-    print(f"{i+1:3d}   {num:5d}   {num**2:8d}")
-`;
+for fruit, total in sorted(totals.items()):
+    print(f"{fruit}: {total}円")
+`,
+  },
+  {
+    title: "リスト内包表記",
+    code: `numbers = range(1, 11)
+even_squares = [n ** 2 for n in numbers if n % 2 == 0]
+print(even_squares)
+`,
+  },
+  {
+    title: "NumPyで測定値を分析",
+    code: `import numpy as np
+
+temperatures = np.array([18.2, 20.1, 19.5, 21.0, 19.2])
+print(f"平均: {temperatures.mean():.1f} °C")
+print(f"標準偏差: {temperatures.std():.2f} °C")
+`,
+  },
+];
+
+const challenges: FreespaceChallenge[] = [
+  {
+    title: "偶数の合計",
+    description: "1 から 10 までの偶数を足し、合計を表示しましょう。",
+    code: "# 1 から 10 までの偶数を足す\n",
+    expectedOutput: "30",
+  },
+  {
+    title: "単語を数える",
+    description: "標準入力から1行を読み、apple が何回登場するか表示しましょう。",
+    code: "words = input().split()\n# apple の出現回数を表示する\n",
+    stdin: "apple orange apple banana apple\n",
+    expectedOutput: "3",
+  },
+  {
+    title: "買い物かごの合計",
+    description: "辞書の各商品の金額を合計し、合計金額を数字だけで表示しましょう。",
+    code: 'basket = {"パン": 180, "牛乳": 200, "卵": 320}\n# 金額を合計する\n',
+    expectedOutput: "700",
+  },
+];
 
 export default function PlaygroundPage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🚀</span>
-            <h1 className="text-3xl font-bold text-gray-100">Pythonフリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">
-            Pythonコードを自由に書いて実行できるフリースペースです
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              ブラウザ上で動作（インストール不要）
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              ⌘+Enter で実行
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Tabキーでインデント
-            </div>
-          </div>
-        </div>
-
-        {/* Playground */}
-        <PythonPlayground defaultCode={DEFAULT_CODE} height="480px" />
-
-        {/* Tips */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">標準ライブラリ</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              math, random, datetime, json, re など、Pythonの標準ライブラリはすべて使えます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">科学計算ライブラリ</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              NumPy、pandas などの科学計算ライブラリも利用可能です（初回読み込み時間あり）。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">注意事項</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ファイルシステムへのアクセスやネットワーク通信はブラウザのセキュリティ制限により一部制限があります。
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FreespaceShell
+      language="python"
+      title="Python フリースペース"
+      description="ブラウザで Python を実行し、標準入力を使うプログラムやデータ処理を試せます。"
+      templates={templates}
+      challenges={challenges}
+      editor={PythonPlayground}
+    />
   );
 }

@@ -15,19 +15,24 @@ const DEFAULT_RUNNER_URL = "https://learn-code-runner.machakikumon.workers.dev";
 const RUNNER_URL =
   process.env.NEXT_PUBLIC_CODE_RUNNER_URL?.trim() || DEFAULT_RUNNER_URL;
 
+export type ExecutionStatus =
+  | "success"
+  | "compile_error"
+  | "runtime_error"
+  | "timeout"
+  | "infrastructure_error"
+  | "cancelled";
+
 export interface ExecutionResult {
   stdout: string;
   stderr: string;
   exitCode: number;
   compilationError?: string;
+  status?: ExecutionStatus;
+  durationMs?: number;
 }
 
-// Languages we support via the Glot Worker. The Worker maps these to Glot
-// language ids + filenames; the keys here are the identifiers each app passes
-// to executeCode().
-//
-// NOTE: "sql" is intentionally NOT here. Glot has no SQL runtime, so the sql app
-// runs SQLite in-browser via sql.js (see apps/sql/src/lib/sql-runner.ts).
+// SQL and Python have their own browser runners.
 const SUPPORTED_LANGUAGES = new Set([
   "c",
   "cpp",
@@ -47,75 +52,95 @@ interface RunnerResponse {
   stderr?: string;
   error?: string;
   message?: string;
+  status?: ExecutionStatus;
+  exitCode?: number;
+  compilationError?: string;
+}
+
+function legacyStatus(error: string): ExecutionStatus {
+  if (!error) return "success";
+  if (/compilation error/i.test(error)) return "compile_error";
+  if (/time limit|timed? out|timeout/i.test(error)) return "timeout";
+  if (/internal error|execution failed|exec format error|in queue|processing/i.test(error)) {
+    return "infrastructure_error";
+  }
+  return "runtime_error";
 }
 
 export async function executeCode(
   lang: string,
   code: string,
   stdin?: string,
+  signal?: AbortSignal,
 ): Promise<ExecutionResult> {
   if (!SUPPORTED_LANGUAGES.has(lang)) {
     throw new Error(`未対応の言語: ${lang}`);
   }
 
+  const started = performance.now();
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30000);
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timeout = setTimeout(abort, 30_000);
+
+  const failure = (status: ExecutionStatus, stderr: string): ExecutionResult => ({
+    stdout: "", stderr, exitCode: 1, status, durationMs: performance.now() - started,
+  });
 
   try {
-    const payload: { language: string; code: string; stdin?: string } = {
-      language: lang,
-      code,
-    };
-    if (stdin !== undefined && stdin.length > 0) {
-      payload.stdin = stdin;
-    }
-
+    controller.signal.throwIfAborted();
     const response = await fetch(RUNNER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ language: lang, code, stdin: stdin || undefined }),
       signal: controller.signal,
     });
+    let data: RunnerResponse;
+    try {
+      data = await response.json() as RunnerResponse;
+    } catch (error) {
+      if (response.ok || controller.signal.aborted) throw error;
+      data = {};
+    }
+    controller.signal.throwIfAborted();
 
     if (!response.ok) {
-      // Surface the proxy/Glot message when available, otherwise the status.
-      let detail = "";
-      try {
-        const body = (await response.json()) as RunnerResponse;
-        detail = body.message || body.error || "";
-      } catch {
-        /* non-JSON body */
-      }
-      throw new Error(
-        detail ? `実行エラー: ${detail}` : `APIエラー: ${response.status}`,
+      const detail = data?.message || data?.error || `APIエラー (${response.status})`;
+      return failure(
+        response.status === 408 || response.status === 504 ? "timeout" : "infrastructure_error",
+        detail,
       );
     }
 
-    const data = (await response.json()) as RunnerResponse;
-
-    const stdout = data.stdout ?? "";
-    const rawStderr = data.stderr?.trim() ?? "";
-    const rawError = data.error?.trim() ?? "";
-    // Glot returns compile and runtime errors together in `stderr`; `error` is
-    // for runner-level failures (non-zero exit, timeouts, etc).
-    const stderr = [rawStderr, rawError]
-      .filter((s): s is string => Boolean(s))
-      .join("\n");
-
-    // Glot sets `error` on non-zero exit / compile failure / timeout.
-    // Do not treat stderr alone as failure because valid programs can write to
-    // stderr (e.g. eprintln!, compiler warnings, panic hooks caught by catch_unwind).
-    return {
-      stdout,
-      stderr,
-      exitCode: rawError ? 1 : 0,
-    };
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") {
-      throw new Error("実行がタイムアウトしました（30秒）");
+    if (!data || typeof data.stdout !== "string") {
+      return failure("infrastructure_error", "実行サービスから無効な応答が返りました");
     }
-    throw err;
+
+    const error = data.error?.trim() ?? "";
+    const status = data.status ?? legacyStatus(error);
+    const stderr = data.stderr ?? "";
+    const compilationError = status === "compile_error"
+      ? data.compilationError || stderr || error || "コンパイルに失敗しました"
+      : undefined;
+    return {
+      stdout: data.stdout,
+      stderr: status === "compile_error" && !data.compilationError
+        ? ""
+        : [stderr, status === "compile_error" ? "" : error].filter(Boolean).join("\n"),
+      exitCode: data.exitCode ?? (status === "success" ? 0 : 1),
+      status,
+      durationMs: performance.now() - started,
+      compilationError,
+    };
+  } catch (error) {
+    if (signal?.aborted) return failure("cancelled", "");
+    if (controller.signal.aborted) {
+      return failure("timeout", "実行がタイムアウトしました（30秒）");
+    }
+    return failure("infrastructure_error", error instanceof Error ? error.message : String(error));
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener("abort", abort);
   }
 }

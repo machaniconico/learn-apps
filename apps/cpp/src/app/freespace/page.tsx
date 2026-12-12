@@ -1,3 +1,4 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { CppEditor } from "@/components/cpp-editor";
 
 const DEFAULT_CODE = `// C++ FizzBuzz & ベクター・アルゴリズム操作
@@ -5,6 +6,7 @@ const DEFAULT_CODE = `// C++ FizzBuzz & ベクター・アルゴリズム操作
 #include <vector>
 #include <algorithm>
 #include <numeric>
+#include <map>
 #include <string>
 
 int main() {
@@ -35,7 +37,6 @@ int main() {
 
     // map (std::map)
     std::cout << "\\n=== std::map ===" << std::endl;
-    #include <map>
     std::map<std::string, int> scores = {
         {"太郎", 85}, {"花子", 92}, {"次郎", 78}
     };
@@ -54,66 +55,55 @@ int main() {
 }
 `;
 
+const EXAMPLE = `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> scores{8, 3, 5};
+    std::sort(scores.begin(), scores.end());
+    for (int score : scores) std::cout << score << '\\n';
+}
+`;
+
+const COLLECTION = `#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> stock;
+    for (const auto* item : {"tea", "cake", "tea"}) ++stock[item];
+    for (const auto& [item, count] : stock) std::cout << item << ": " << count << '\\n';
+}
+`;
+
+const INPUT = `#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    std::cout << n * 2 << '\\n';
+}
+`;
+
+const TEMPLATES = [
+  { title: "FizzBuzz とデータ操作", code: DEFAULT_CODE },
+  { title: "vector を並べ替える", code: EXAMPLE },
+  { title: "map で在庫を数える", code: COLLECTION },
+  { title: "cin で整数を読む", code: INPUT, stdin: "7\n" },
+] satisfies [FreespaceTemplate, ...FreespaceTemplate[]];
+
+const CHALLENGES: FreespaceChallenge[] = [
+  { title: "降順ソート", description: "vector を大きい順に並べ替え、1 行に 1 件ずつ表示してください。", code: EXAMPLE, expectedOutput: "8\n5\n3" },
+  { title: "繰り返し現れる商品", description: "2 回以上現れる商品だけを表示してください。", code: COLLECTION, expectedOutput: "tea: 2" },
+  { title: "入力された数を三乗する", description: "標準入力の整数を読み取り、三乗を表示してください。",
+    code: INPUT, stdin: "7\n", expectedOutput: "343" },
+];
+
 export default function FreespacePage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🚀</span>
-            <h1 className="text-3xl font-bold text-gray-100">C++フリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">
-            C++コードを自由に書いて実行できるフリースペースです
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              ブラウザ上で動作（インストール不要）
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Ctrl+Enter で実行
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Tabキーでインデント
-            </div>
-          </div>
-        </div>
-
-        {/* Editor */}
-        <CppEditor defaultCode={DEFAULT_CODE} height="480px" />
-
-        {/* Tips */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">基本構文</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              変数宣言、制御構文、関数定義、クラスなどC++の基本的な構文を自由に試せます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">STL・アルゴリズム</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              vector, map, algorithm, rangesなどのSTL機能をブラウザ上で確認できます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">注意事項</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ファイルシステムへのアクセスやネットワーク通信はブラウザのセキュリティ制限により一部制限があります。
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FreespaceShell language="cpp" title="C++ フリースペース"
+      description="コンテナ・アルゴリズム・標準入力を試せます。" editor={CppEditor}
+      templates={TEMPLATES} challenges={CHALLENGES} />
   );
 }

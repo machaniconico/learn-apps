@@ -1,5 +1,8 @@
 "use client";
 
+import { extractErrorLocation } from "../lib/error-location";
+import { editorColors } from "../lib/editor-theme";
+import { useDocumentTheme } from "../lib/use-document-theme";
 import { explainError } from "../lib/error-helper";
 
 interface LintMessage {
@@ -22,6 +25,7 @@ export function ProblemsPanel({
   language,
   onSelectLocation,
 }: ProblemsPanelProps) {
+  const isLight = useDocumentTheme() === "light";
   const total = problems.length + runtimeErrors.length;
   if (total === 0) return null;
 
@@ -29,19 +33,23 @@ export function ProblemsPanel({
     new Set(runtimeErrors.flatMap((err) => explainError(err, language))),
   ).slice(0, 2);
 
+  const runtime = runtimeErrors.map((text) => ({ text, location: extractErrorLocation(text, language) }));
+  const row = "flex w-full items-start gap-2 rounded px-2 py-1 text-left";
+  const clickableRow = `${row} min-h-11 cursor-pointer hover:bg-[var(--editor-hover)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--editor-focus)]`;
+
   return (
-    <div className="border-t border-gray-700 bg-[#0d1117]">
-      <div className="flex items-center justify-between gap-2 border-b border-gray-800 px-4 py-1.5">
+    <div style={editorColors(isLight)} className="border-t border-[color:var(--editor-border)] bg-[var(--editor-surface)]">
+      <div className="flex items-center justify-between gap-2 border-b border-[color:var(--editor-border)] px-4 py-1.5">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--editor-muted)]">
             Problems
           </span>
-          <span className="text-[11px] rounded-full bg-red-500/20 text-red-400 px-1.5 py-0.5 font-mono">
+          <span className="text-[11px] rounded-full bg-[var(--editor-removed)] text-[color:var(--editor-error)] px-1.5 py-0.5 font-mono">
             {total}
           </span>
         </div>
-        {onSelectLocation && problems.length > 0 && (
-          <span className="text-[11px] text-slate-500">
+        {onSelectLocation && (problems.length > 0 || runtime.some(({ location }) => location)) && (
+          <span className="text-[11px] text-[color:var(--editor-muted)]">
             クリックで該当行へ移動
           </span>
         )}
@@ -55,43 +63,42 @@ export function ProblemsPanel({
               type="button"
               disabled={!clickable}
               onClick={() => onSelectLocation?.(p.line, p.col)}
-              className={`w-full text-left flex items-start gap-2 py-1 px-2 rounded ${
-                clickable
-                  ? "hover:bg-slate-800/80 cursor-pointer"
-                  : "cursor-default"
-              }`}
+              className={clickable ? clickableRow : row}
             >
               <span
-                className={`shrink-0 mt-0.5 ${p.type === "error" ? "text-red-400" : "text-amber-400"}`}
+                className={`shrink-0 mt-0.5 ${p.type === "error" ? "text-[color:var(--editor-error)]" : "text-[color:var(--editor-warning)]"}`}
               >
                 {p.type === "error" ? "\u25cf" : "\u25b2"}
               </span>
-              <span className="text-slate-300 flex-1">{p.message}</span>
-              <span className="text-slate-500 shrink-0">
+              <span className="text-[color:var(--editor-text)] flex-1">{p.message}</span>
+              <span className="text-[color:var(--editor-muted)] shrink-0">
                 [Ln {p.line}, Col {p.col}]
               </span>
             </button>
           );
         })}
-        {runtimeErrors.map((err, i) => (
-          <div
-            key={`rt-${i}`}
-            className="flex items-start gap-2 py-1 px-2 rounded hover:bg-slate-800/50"
-          >
-            <span className="shrink-0 mt-0.5 text-red-400">{"\u25cf"}</span>
-            <span className="text-slate-300 flex-1 whitespace-pre-wrap break-words">
-              {err}
-            </span>
-            <span className="text-slate-500 shrink-0">[Runtime]</span>
-          </div>
-        ))}
+        {runtime.map(({ text, location }, index) => {
+          const content = (
+            <>
+              <span aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--editor-error)]">●</span>
+              <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-[color:var(--editor-text)]">{text}</span>
+              <span className="shrink-0 text-[color:var(--editor-muted)]">{location ? `[Ln ${location.line}]` : "[Runtime]"}</span>
+            </>
+          );
+          return location && onSelectLocation ? (
+            <button key={index} type="button" className={clickableRow}
+              onClick={() => onSelectLocation(location.line, location.col)}>
+              {content}
+            </button>
+          ) : <div key={index} className={row}>{content}</div>;
+        })}
       </div>
       {hints.length > 0 && (
-        <div className="border-t border-amber-500/20 bg-amber-500/10 px-4 py-2 space-y-1">
+        <div className="border-t border-[color:var(--editor-border)] bg-[var(--editor-bar)] px-4 py-2 space-y-1">
           {hints.map((hint, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-2 text-xs text-amber-200 leading-relaxed"
+              className="flex items-start gap-2 text-xs text-[color:var(--editor-warning)] leading-relaxed"
             >
               <span className="shrink-0">💡</span>
               <span>{hint}</span>

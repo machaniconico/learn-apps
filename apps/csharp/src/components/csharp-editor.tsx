@@ -3,14 +3,12 @@
 import { useMemo } from "react";
 import { StreamLanguage } from "@codemirror/language";
 import { clike } from "@codemirror/legacy-modes/mode/clike";
-import { CodeEditor } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps } from "@learn-apps/shared";
 import { lintCsharp } from "../lib/linter";
 
-interface CSharpEditorProps {
+type CSharpEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions" | "defaultCode"> & {
   defaultCode?: string;
-  height?: string;
-  expectedOutput?: string;
-}
+};
 
 const csharpLanguage = StreamLanguage.define(clike({
   name: "csharp",
@@ -49,6 +47,9 @@ const csharpLanguage = StreamLanguage.define(clike({
   },
 }));
 
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["//"] };
+const SYMBOL_SNIPPETS = ["{}", "()", "[]", ";", "=>", "$\"\"", "??", "==", "!=", "&&", "||"];
+
 const DEFAULT_CODE = `// C#コードを確認してみましょう！
 using System;
 
@@ -71,7 +72,8 @@ class Program
 export function CSharpEditor({
   defaultCode = DEFAULT_CODE,
   height = "300px",
-  expectedOutput,
+  freespacePath = "/freespace",
+  ...props
 }: CSharpEditorProps) {
   const languageExtensions = useMemo(() => [csharpLanguage], []);
 
@@ -83,11 +85,12 @@ export function CSharpEditor({
       accentButtonClass="bg-purple-600 hover:bg-purple-500 disabled:bg-purple-800"
       defaultCode={defaultCode}
       height={height}
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintCsharp}
-      commentOptions={{ lineCommentPrefixes: ["//"] }}
-      symbolSnippets={["{}", "()", "[]", ";", "=>", "$\"\"", "??", "==", "!=", "&&", "||"]}
+      commentOptions={COMMENT_OPTIONS}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

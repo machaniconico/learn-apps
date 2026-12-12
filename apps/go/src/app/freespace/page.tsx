@@ -1,3 +1,4 @@
+import { FreespaceShell, type FreespaceChallenge, type FreespaceTemplate } from "@learn-apps/shared";
 import { GoEditor } from "@/components/go-editor";
 
 const DEFAULT_CODE = `// Go FizzBuzz & データ構造操作
@@ -70,66 +71,67 @@ func main() {
 }
 `;
 
+const EXAMPLE = `package main
+
+import (
+    "fmt"
+    "sort"
+)
+
+func main() {
+    scores := []int{8, 3, 5}
+    sort.Ints(scores)
+    fmt.Println(scores)
+}
+`;
+
+const COLLECTION = `package main
+
+import "fmt"
+
+type Product struct {
+    Name string
+    Count int
+}
+
+func main() {
+    stock := []Product{{"tea", 3}, {"cake", 1}}
+    for _, item := range stock {
+        fmt.Printf("%s: %d\\n", item.Name, item.Count)
+    }
+}
+`;
+
+const INPUT = `package main
+
+import "fmt"
+
+func main() {
+    var n int
+    if _, err := fmt.Scan(&n); err == nil {
+        fmt.Println(n * 2)
+    }
+}
+`;
+
+const TEMPLATES = [
+  { title: "FizzBuzz とデータ操作", code: DEFAULT_CODE },
+  { title: "スライスを並べ替える", code: EXAMPLE },
+  { title: "構造体で在庫を管理", code: COLLECTION },
+  { title: "fmt.Scan で整数を読む", code: INPUT, stdin: "7\n" },
+] satisfies [FreespaceTemplate, ...FreespaceTemplate[]];
+
+const CHALLENGES: FreespaceChallenge[] = [
+  { title: "スライスの降順", description: "点数を大きい順に並べ替えてください。", code: EXAMPLE, expectedOutput: "[8 5 3]" },
+  { title: "在庫を絞り込む", description: "在庫が 2 個以上ある商品だけを表示してください。", code: COLLECTION, expectedOutput: "tea: 3" },
+  { title: "入力された数を三乗する", description: "標準入力の整数を読み取り、三乗を表示してください。",
+    code: INPUT, stdin: "7\n", expectedOutput: "343" },
+];
+
 export default function FreespacePage() {
   return (
-    <div className="min-h-screen bg-gray-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🚀</span>
-            <h1 className="text-3xl font-bold text-gray-100">Goフリースペース</h1>
-          </div>
-          <p className="text-gray-400 text-lg">
-            Goコードを自由に書いて実行できるフリースペースです
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-cyan-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              ブラウザ上で動作（インストール不要）
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-cyan-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Ctrl+Enter で実行
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <svg className="w-4 h-4 text-cyan-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Tabキーでインデント
-            </div>
-          </div>
-        </div>
-
-        {/* Editor */}
-        <GoEditor defaultCode={DEFAULT_CODE} height="480px" />
-
-        {/* Tips */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">基本構文</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              変数宣言、制御構文、関数定義、構造体などGoの基本的な構文を自由に試せます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">データ構造・並行処理</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              スライス、マップ、チャネル、goroutineなどGoならではの機能をブラウザ上で確認できます。
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-2">注意事項</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ファイルシステムへのアクセスやネットワーク通信はブラウザのセキュリティ制限により一部制限があります。
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FreespaceShell language="go" title="Go フリースペース"
+      description="スライス・構造体・標準入力を使ったコードを試せます。" editor={GoEditor}
+      templates={TEMPLATES} challenges={CHALLENGES} />
   );
 }

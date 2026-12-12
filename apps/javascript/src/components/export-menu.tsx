@@ -111,13 +111,15 @@ export function ExportMenu({ html, css, js }: ExportMenuProps) {
     <div className="relative" ref={menuRef}>
       <button
         type="button"
+        aria-label="エクスポート"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="rounded-md border border-gray-700 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-gray-500 hover:bg-gray-800 inline-flex items-center gap-1.5"
+        className="min-h-11 min-w-11 justify-center rounded-md border border-gray-700 px-2 py-1.5 text-sm sm:px-3 text-gray-200 transition-colors hover:border-gray-500 hover:bg-gray-800 inline-flex items-center gap-1.5"
       >
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
         </svg>
-        エクスポート
+        <span className="hidden sm:inline">エクスポート</span>
       </button>
 
       {isOpen && (

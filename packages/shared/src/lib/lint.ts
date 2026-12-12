@@ -13,6 +13,14 @@ export interface BracketCheckOptions {
   blockCommentPairs?: [string, string][];
 }
 
+function isEscaped(line: string, index: number): boolean {
+  let backslashes = 0;
+  for (let i = index - 1; i >= 0 && line[i] === "\\"; i--) {
+    backslashes++;
+  }
+  return backslashes % 2 === 1;
+}
+
 export function checkBrackets(
   code: string,
   opts?: BracketCheckOptions,
@@ -71,13 +79,12 @@ export function checkBrackets(
       }
 
       // strings
-      const prev = j > 0 ? line[j - 1] : "";
-      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && prev !== "\\") {
+      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && !isEscaped(line, j)) {
         inStr = true;
         strCh = ch;
         continue;
       }
-      if (inStr && ch === strCh && prev !== "\\") {
+      if (inStr && ch === strCh && !isEscaped(line, j)) {
         inStr = false;
         continue;
       }
@@ -527,13 +534,12 @@ export function checkFullWidthChars(
         if (skip) break;
       }
 
-      const prev = j > 0 ? line[j - 1] : "";
-      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && prev !== "\\") {
+      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && !isEscaped(line, j)) {
         inStr = true;
         strCh = ch;
         continue;
       }
-      if (inStr && ch === strCh && prev !== "\\") {
+      if (inStr && ch === strCh && !isEscaped(line, j)) {
         inStr = false;
         continue;
       }
@@ -625,14 +631,13 @@ export function fixFullWidthChars(
         }
       }
 
-      const prev = j > 0 ? line[j - 1] : "";
-      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && prev !== "\\") {
+      if (!inStr && (ch === '"' || ch === "'" || ch === "`") && !isEscaped(line, j)) {
         inStr = true;
         strCh = ch;
         out += ch;
         continue;
       }
-      if (inStr && ch === strCh && prev !== "\\") {
+      if (inStr && ch === strCh && !isEscaped(line, j)) {
         inStr = false;
         out += ch;
         continue;

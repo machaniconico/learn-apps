@@ -2,20 +2,22 @@
 
 import { useCallback, useMemo } from "react";
 import { sql } from "@codemirror/lang-sql";
-import { CodeEditor, type ExecutionResult } from "@learn-apps/shared";
+import { CodeEditor, type CodeEditorProps, type ExecutionResult } from "@learn-apps/shared";
 import { lintSql } from "../lib/linter";
 import { runSql } from "../lib/sql-runner";
 
-interface SqlEditorProps {
-  defaultCode: string;
-  expectedOutput?: string;
+type SqlEditorProps = Omit<CodeEditorProps, "language" | "languageLabel" | "languageExtensions"> & {
   setupSql?: string;
-}
+};
+
+const COMMENT_OPTIONS = { lineCommentPrefixes: ["--"] };
+const SYMBOL_SNIPPETS = ["SELECT ", "FROM ", "WHERE ", "GROUP BY ", "ORDER BY ", "JOIN ", "()", "''", ";", "*", "=", "<>"];
 
 export function SqlEditor({
   defaultCode,
-  expectedOutput,
   setupSql,
+  freespacePath = "/freespace",
+  ...props
 }: SqlEditorProps) {
   const languageExtensions = useMemo(() => [sql()], []);
 
@@ -45,14 +47,15 @@ export function SqlEditor({
       defaultCode={defaultCode}
       height="auto"
       minHeight="80px"
-      expectedOutput={expectedOutput}
+      freespacePath={freespacePath}
       languageExtensions={languageExtensions}
       linter={lintSql}
-      commentOptions={{ lineCommentPrefixes: ["--"] }}
+      commentOptions={COMMENT_OPTIONS}
       onRun={handleRun}
       enableStdin={false}
       topBanner={topBanner}
-      symbolSnippets={["SELECT ", "FROM ", "WHERE ", "GROUP BY ", "ORDER BY ", "JOIN ", "()", "''", ";", "*", "=", "<>"]}
+      symbolSnippets={SYMBOL_SNIPPETS}
+      {...props}
     />
   );
 }

@@ -14,3 +14,8 @@ export type { ExecutionResult } from "./lib/code-runner";
 export type { LanguageConfig } from "./lib/languages";
 export type { LessonProgress, CategoryProgress, UserProgress } from "./lib/progress";
 export type { LintMessage, BracketCheckOptions } from "./lib/lint";
+export { FreespaceShell } from "./components/freespace-shell";
+export type { FreespaceTemplate, FreespaceChallenge } from "./components/freespace-shell";
+export type { CodeEditorHandle } from "./components/code-editor";
+export { useDocumentTheme } from "./lib/use-document-theme";
+export { extractErrorLocation } from "./lib/error-location";
